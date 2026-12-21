@@ -31,11 +31,13 @@ h1{font-size:15px;margin:0}
 .bar{height:5px;background:#e8eaed;border-radius:3px;overflow:hidden;margin:4px 0}
 .bar>div{height:100%;background:var(--accent);width:0;transition:width .2s}
 
-.mode-switch,.cat-switch{display:flex;flex-wrap:wrap;gap:0;margin:6px 0 2px;border:1px solid var(--border);border-radius:10px;overflow:hidden;width:fit-content;max-width:100%}
-.mode-btn,.cat-btn{border:none;background:var(--surface);padding:5px 9px;min-height:32px;font-size:13px;border-right:1px solid var(--border)}
-.mode-btn:last-child,.cat-btn:last-child{border-right:none}
-.mode-btn[aria-pressed="true"],.cat-btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-text);font-weight:700}
+.mode-switch,.cat-switch,.layer-switch{display:flex;flex-wrap:wrap;gap:0;margin:6px 0 2px;border:1px solid var(--border);border-radius:10px;overflow:hidden;width:fit-content;max-width:100%}
+.mode-btn,.cat-btn,.layer-btn{border:none;background:var(--surface);padding:5px 9px;min-height:32px;font-size:13px;border-right:1px solid var(--border)}
+.mode-btn:last-child,.cat-btn:last-child,.layer-btn:last-child{border-right:none}
+.mode-btn[aria-pressed="true"],.cat-btn[aria-pressed="true"],.layer-btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-text);font-weight:700}
 .cat-switch{margin-top:4px}
+.layer-switch{margin-top:4px}
+.trade-note{font-size:12px;color:var(--muted);margin:2px 0 0}
 .cat-switch[hidden]{display:none}
 #imageDialog img{max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px;display:block}
 .palette{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -134,6 +136,11 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <button class="mode-btn" type="button" data-mode="shop" aria-pressed="false">ショップボール＋マスター</button>
     <button class="mode-btn" type="button" data-mode="mark" aria-pressed="false">証</button>
   </div>
+  <div class="layer-switch" role="group" aria-label="レイヤー切替">
+    <button class="layer-btn" type="button" data-layer="owned" aria-pressed="true">所持</button>
+    <button class="layer-btn" type="button" data-layer="trade" aria-pressed="false">交換</button>
+  </div>
+  <p class="trade-note" id="tradeNote" hidden>交換レイヤー表示中です。ここで塗り替えても所持の塗りは変わりません。</p>
   <div class="cat-switch" id="catSwitch" role="group" aria-label="証カテゴリ切替" hidden>
     <button class="cat-btn" type="button" data-cat="0" aria-pressed="true">時間</button>
     <button class="cat-btn" type="button" data-cat="1" aria-pressed="false">天気</button>
@@ -144,7 +151,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <div class="bar" role="progressbar" id="progressBar" aria-label="コンプ率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progressFill"></div></div>
 
   <div class="palette" id="palette" role="group" aria-label="ラベル（凡例）">
-    <span class="hint">ラベルを選んでからマスをタップすると塗れます。色と名前は「ラベル編集」で自由に変えられます。</span>
+    <span class="hint" id="paletteHint">ラベルを選んでからマスをタップすると塗れます。色と名前は「ラベル編集」で自由に変えられます。</span>
   </div>
 
   <div class="toolbar">
@@ -156,6 +163,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <button class="btn" id="undoBtn" type="button">元に戻す</button>
     <button class="btn" id="labelEditBtn" type="button">ラベル編集</button>
     <button class="btn" id="imageBtn" type="button">画像で保存</button>
+    <button class="btn" id="tradeRemakeBtn" type="button" hidden>交換を作り直す</button>
     <button class="btn" id="colNameToggle" type="button" aria-pressed="false">名前表示：オフ</button>
   </div>
 
@@ -196,6 +204,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <p>ブラウザのサイトデータを削除したり、端末やブラウザを変えたりすると保存内容は消えます。大切なデータは「バックアップ書き出し（JSON）」で定期的に保存しておくことをおすすめします。</p>
   <p>モードは4つあります。「オシャボ」は未進化ポケモンとリージョンフォーム×オシャボ11種、「伝説・幻」は伝説・幻ポケモン×オシャボ11種、「ショップボール＋マスター」は同じポケモン一覧×ショップボール等14種、「証」は同じポケモン一覧×あかし53種で、時間・天気・姿・気分・その他のカテゴリタブで切り替えて表示します（画像で保存すると全カテゴリが1枚に収まります）。塗りはモードごとに別々に保存されます。足りないフォーム等は「行を追加」で足せます（追加行もモードごとです）。</p>
   <p>「画像で保存」で、現在のモード・絞り込み結果の表をPNG画像にできます。</p>
+  <p>「所持／交換」の切り替えで交換レイヤーが使えます。交換レイヤーは所持の塗りとは別に保存され、「欲しい」「出せる」を色付けして交換募集の画像を作れます。初めて開くときは、所持データから自動で作るか、空から新規作成するかを選べます。</p>
 </footer>
 
 <dialog id="labelDialog" aria-labelledby="labelDialogTitle">
@@ -236,6 +245,19 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <button class="btn primary" type="submit">追加する</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="tradeDialog" aria-labelledby="tradeDialogTitle">
+  <div class="dlg-body">
+    <h2 id="tradeDialogTitle">交換レイヤーを作る</h2>
+    <p id="tradeDialogText" style="color:var(--muted);font-size:13px;margin:0 0 6px"></p>
+    <p style="font-size:13px;margin:0 0 6px">「所持データから自動で作る」では、未所持（所持として数えないラベル）のマスが「欲しい」、名前に「余り」や「交換」を含むラベルのマスが「出せる」になります。所持の塗り自体は変わりません。</p>
+    <div class="dlg-actions" style="justify-content:flex-start;flex-wrap:wrap">
+      <button class="btn primary" id="tradeAutoBtn" type="button">所持データから自動で作る</button>
+      <button class="btn" id="tradeNewBtn" type="button">新規作成（空から）</button>
+      <button class="btn" id="tradeCancelBtn" type="button">キャンセル</button>
+    </div>
+  </div>
 </dialog>
 
 <dialog id="imageDialog" aria-labelledby="imageDialogTitle">
@@ -387,8 +409,36 @@ const DEFAULT_LABELS = [
 
 const OLD_OSHABALL_SLUGS = ["love-ball","lure-ball","moon-ball","level-ball","friend-ball","heavy-ball","fast-ball","dream-ball","beast-ball","safari-ball","sport-ball"];
 const OLD_SHOP_SLUGS = ["poke-ball","great-ball","ultra-ball","premier-ball","luxury-ball","dusk-ball","timer-ball","quick-ball","repeat-ball","net-ball","dive-ball","nest-ball","heal-ball","master-ball"];
+const DEFAULT_TRADE_LABELS = [
+  {id:"want", name:"欲しい", color:"#e62e2e"},
+  {id:"offer", name:"出せる", color:"#2456e6"},
+  {id:"tnone", name:"なし", color:"#ffffff"}
+];
+function emptyTradeData(){ return {created:false, cells:{}}; }
+function emptyTrade(){ return {oshaball:emptyTradeData(), legend:emptyTradeData(), shop:emptyTradeData(), mark:emptyTradeData()}; }
+function normalizeTradeLabels(list){
+  if(!Array.isArray(list)) return JSON.parse(JSON.stringify(DEFAULT_TRADE_LABELS));
+  return DEFAULT_TRADE_LABELS.map(def => {
+    const found = list.find(l => l && l.id === def.id);
+    return found ? {id:def.id, name:String(found.name || def.name), color:/^#[0-9a-fA-F]{6}$/.test(found.color || "") ? found.color : def.color} : {...def};
+  });
+}
+function normalizeTrade(parsedTrade){
+  const trade = emptyTrade();
+  if(parsedTrade && typeof parsedTrade === "object"){
+    Object.keys(trade).forEach(k => {
+      const d = parsedTrade[k];
+      if(d && typeof d === "object"){
+        trade[k] = {created: d.created === true, cells: (d.cells && typeof d.cells === "object") ? d.cells : {}};
+      }
+    });
+  }
+  return trade;
+}
 let state = loadState();
-let selectedLabelId = state.labels[0] ? state.labels[0].id : null;
+let selectedLabelId = state.layer === "trade" ? "want" : (state.labels[0] ? state.labels[0].id : null);
+const selectedByLayer = {owned: state.labels[0] ? state.labels[0].id : null, trade:"want"};
+let pendingTrade = null; /* {mode, remake, prevMode} */
 let undoStack = [];
 let dialogRowId = null;
 
@@ -435,12 +485,19 @@ function normalizeState(parsed){
   const mode = MODES[parsed.mode] ? parsed.mode : "oshaball";
   const markCategory = (Number.isInteger(parsed.markCategory) && parsed.markCategory >= 0 && parsed.markCategory < MARK_SECTIONS.length)
     ? parsed.markCategory : 0;
+  const trade = normalizeTrade(parsed.trade);
   if(parsed.ballOrder !== 2){
     modes.oshaball.cells = remapCellsOrder(modes.oshaball.cells, OLD_OSHABALL_SLUGS, OSHABALLS);
     modes.legend.cells = remapCellsOrder(modes.legend.cells, OLD_OSHABALL_SLUGS, OSHABALLS);
     modes.shop.cells = remapCellsOrder(modes.shop.cells, OLD_SHOP_SLUGS, SHOP_BALLS);
+    trade.oshaball.cells = remapCellsOrder(trade.oshaball.cells, OLD_OSHABALL_SLUGS, OSHABALLS);
+    trade.legend.cells = remapCellsOrder(trade.legend.cells, OLD_OSHABALL_SLUGS, OSHABALLS);
+    trade.shop.cells = remapCellsOrder(trade.shop.cells, OLD_SHOP_SLUGS, SHOP_BALLS);
   }
-  return {labels:parsed.labels, mode, ballOrder:2, modes, markCategory, showColNames: parsed.showColNames === true, showHeader: parsed.showHeader !== false};
+  return {labels:parsed.labels, mode, ballOrder:2, modes, markCategory,
+    layer: parsed.layer === "trade" ? "trade" : "owned",
+    tradeLabels: normalizeTradeLabels(parsed.tradeLabels), trade,
+    showColNames: parsed.showColNames === true, showHeader: parsed.showHeader !== false};
 }
 function loadState(){
   try{
@@ -452,6 +509,9 @@ function loadState(){
   }catch(e){ /* 壊れた保存データは初期状態で開始 */ }
   return {
     labels: JSON.parse(JSON.stringify(DEFAULT_LABELS)),
+    layer: "owned",
+    tradeLabels: JSON.parse(JSON.stringify(DEFAULT_TRADE_LABELS)),
+    trade: emptyTrade(),
     mode: "oshaball",
     ballOrder: 2,
     markCategory: 0,
@@ -461,12 +521,16 @@ function loadState(){
   };
 }
 function curModeData(){ return state.modes[state.mode]; }
-function curCells(){ return curModeData().cells; }
+function isTrade(){ return state.layer === "trade"; }
+function activeLabels(){ return isTrade() ? state.tradeLabels : state.labels; }
+function noneLabelId(){ return isTrade() ? "tnone" : "none"; }
+function ownedCells(){ return curModeData().cells; }
+function curCells(){ return isTrade() ? state.trade[state.mode].cells : curModeData().cells; }
 function saveState(){
   try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
   catch(e){ alert("保存に失敗しました。ブラウザの空き容量や設定を確認してください。"); }
 }
-function labelById(id){ return state.labels.find(l => l.id === id) || null; }
+function labelById(id){ return activeLabels().find(l => l.id === id) || state.labels.find(l => l.id === id) || state.tradeLabels.find(l => l.id === id) || null; }
 function allRows(){
   const base = MODES[state.mode].rows.map(p => ({id:p[0], dex:p[1], name:p[2], ha:p[3], gen:p[4], custom:false}));
   const custom = curModeData().customRows.map(r => ({id:r.id, dex:null, name:r.name, ha:r.ha || "", gen:r.gen || null, custom:true}));
@@ -478,7 +542,7 @@ function cellLabelId(rowId, ballIdx){
   return row && row[ballIdx] ? row[ballIdx] : null;
 }
 function pushUndo(){
-  undoStack.push(JSON.stringify(state.modes));
+  undoStack.push(JSON.stringify({modes:state.modes, trade:state.trade}));
   if(undoStack.length > 50) undoStack.shift();
   updateUndoBtn();
 }
@@ -487,7 +551,7 @@ function updateUndoBtn(){ document.getElementById("undoBtn").disabled = undoStac
 function setCell(rowId, ballIdx, labelId){
   const cells = curCells();
   if(!cells[rowId]) cells[rowId] = {};
-  if(labelId === null || labelId === "none"){
+  if(labelId === null || labelId === noneLabelId()){
     delete cells[rowId][ballIdx];
     if(Object.keys(cells[rowId]).length === 0) delete cells[rowId];
   }else{
@@ -509,9 +573,12 @@ const $ = id => document.getElementById(id);
 function renderPalette(){
   const pal = $("palette");
   pal.querySelectorAll(".chip").forEach(el => el.remove());
+  $("paletteHint").textContent = isTrade()
+    ? "交換レイヤーです。「欲しい」「出せる」を選んでマスをタップしてください。所持の塗りは変わりません。"
+    : "ラベルを選んでからマスをタップすると塗れます。色と名前は「ラベル編集」で自由に変えられます。";
   const counts = {};
   Object.values(curCells()).forEach(row => Object.values(row).forEach(id => { counts[id] = (counts[id]||0)+1; }));
-  state.labels.forEach(label => {
+  activeLabels().forEach(label => {
     const btn = document.createElement("button");
     btn.type = "button"; btn.className = "chip";
     btn.setAttribute("aria-pressed", String(label.id === selectedLabelId));
@@ -519,15 +586,15 @@ function renderPalette(){
     const sw = document.createElement("span"); sw.className = "sw"; sw.style.background = label.color;
     const nm = document.createElement("span"); nm.textContent = label.name;
     const cnt = document.createElement("span"); cnt.className = "cnt";
-    cnt.textContent = label.id === "none" ? "" : (counts[label.id]||0) + "マス";
+    cnt.textContent = label.id === noneLabelId() ? "" : (counts[label.id]||0) + "マス";
     btn.append(sw, nm, cnt);
-    btn.addEventListener("click", () => { selectedLabelId = label.id; renderPalette(); });
+    btn.addEventListener("click", () => { selectedLabelId = label.id; selectedByLayer[state.layer] = label.id; renderPalette(); });
     pal.appendChild(btn);
   });
   // ラベル絞り込みの選択肢も同期
   const lf = $("labelFilter"); const prev = lf.value;
   lf.innerHTML = '<option value="">すべてのラベル</option>';
-  state.labels.forEach(label => {
+  activeLabels().forEach(label => {
     const opt = document.createElement("option");
     opt.value = label.id; opt.textContent = label.name;
     lf.appendChild(opt);
@@ -538,11 +605,21 @@ function renderPalette(){
 function renderProgress(){
   const rows = allRows();
   const total = rows.length * BALLS.length;
-  const ownedIds = new Set(state.labels.filter(l => l.owned).map(l => l.id));
-  let owned = 0;
-  Object.values(curCells()).forEach(row => Object.values(row).forEach(id => { if(ownedIds.has(id)) owned++; }));
+  const ownedIds = isTrade() ? new Set(["want","offer"]) : new Set(state.labels.filter(l => l.owned).map(l => l.id));
+  let owned = 0, wantCnt = 0, offerCnt = 0;
+  Object.values(curCells()).forEach(row => Object.values(row).forEach(id => {
+    if(ownedIds.has(id)) owned++;
+    if(id === "want") wantCnt++;
+    if(id === "offer") offerCnt++;
+  }));
   const pct = total ? (owned / total * 100) : 0;
-  $("progressText").innerHTML = MODES[state.mode].name + "：所持 <strong>" + owned + "</strong> / " + total + " マス（" + pct.toFixed(1) + "%）";
+  if(isTrade()){
+    const wantName = (labelById("want") || {}).name || "欲しい";
+    const offerName = (labelById("offer") || {}).name || "出せる";
+    $("progressText").innerHTML = MODES[state.mode].name + "（交換）：" + wantName + " <strong>" + wantCnt + "</strong> ／ " + offerName + " <strong>" + offerCnt + "</strong> マス";
+  }else{
+    $("progressText").innerHTML = MODES[state.mode].name + "：所持 <strong>" + owned + "</strong> / " + total + " マス（" + pct.toFixed(1) + "%）";
+  }
   $("progressFill").style.width = pct + "%";
   $("progressBar").setAttribute("aria-valuenow", pct.toFixed(1));
   const perBall = BALLS.map(() => 0);
@@ -571,14 +648,14 @@ function rowMatches(row, f){
   if(f.q && !(row.name.includes(f.q) || (row.ha && row.ha.includes(f.q)))) return false;
   if(f.ball !== "" && f.label){
     return cellLabelId(row.id, Number(f.ball)) === f.label ||
-           (f.label === "none" && !cellLabelId(row.id, Number(f.ball)));
+           (f.label === noneLabelId() && !cellLabelId(row.id, Number(f.ball)));
   }
   if(f.ball !== ""){
     return !!cellLabelId(row.id, Number(f.ball));
   }
   if(f.label){
     const visibleIdx = currentSections().flatMap(sec => sec.indices);
-    if(f.label === "none"){
+    if(f.label === noneLabelId()){
       return visibleIdx.some(i => !cellLabelId(row.id, i));
     }
     return visibleIdx.some(i => cellLabelId(row.id, i) === f.label);
@@ -657,12 +734,12 @@ function renderHead(){
 
 function cellAriaLabel(row, ballIdx){
   const id = cellLabelId(row.id, ballIdx);
-  const label = id ? labelById(id) : labelById("none");
+  const label = id ? labelById(id) : labelById(noneLabelId());
   return row.name + " × " + BALLS[ballIdx].name + "：" + (label ? label.name : "未設定");
 }
 function styleCell(btn, rowId, ballIdx){
   const id = cellLabelId(rowId, ballIdx);
-  const label = id ? labelById(id) : labelById("none");
+  const label = id ? labelById(id) : labelById(noneLabelId());
   btn.style.background = label ? label.color : "#ffffff";
 }
 function refreshCell(rowId, ballIdx){
@@ -743,7 +820,8 @@ function applyHeaderVisibility(){
 function renderLabelEditor(){
   const list = $("labelEditorList");
   list.innerHTML = "";
-  state.labels.forEach((label, idx) => {
+  $("addLabelBtn").hidden = isTrade();
+  activeLabels().forEach((label, idx) => {
     const row = document.createElement("div"); row.className = "label-row";
     const color = document.createElement("input");
     color.type = "color"; color.value = /^#[0-9a-fA-F]{6}$/.test(label.color) ? label.color : "#ffffff";
@@ -799,7 +877,8 @@ function renderLabelEditor(){
       if(selectedLabelId === label.id) selectedLabelId = state.labels[0].id;
       saveState(); renderAll(); renderLabelEditor();
     });
-    row.append(color, name, ownedWrap, up, down, del);
+    if(isTrade()) row.append(color, name);
+    else row.append(color, name, ownedWrap, up, down, del);
     list.appendChild(row);
   });
 }
@@ -814,7 +893,7 @@ function openRowDialog(rowId){
     (row.dex ? " ／ 図鑑No." + row.dex : "");
   const parts = BALLS.map((ball, i) => {
     const id = cellLabelId(rowId, i);
-    const label = id ? labelById(id) : labelById("none");
+    const label = id ? labelById(id) : labelById(noneLabelId());
     return ball.short + "：" + (label ? label.name : "未設定");
   });
   $("rowDialogCurrent").textContent = parts.join("、");
@@ -835,7 +914,7 @@ function download(filename, content, type){
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 function exportJson(){
-  const data = {app:"oshaball-public", version:4, exportedAt:new Date().toISOString(), state};
+  const data = {app:"oshaball-public", version:5, exportedAt:new Date().toISOString(), state};
   download("oshaball-backup.json", JSON.stringify(data, null, 2), "application/json");
 }
 function exportCsv(){
@@ -845,12 +924,12 @@ function exportCsv(){
   sortedRows(allRows(), $("sortSelect").value).forEach(row => {
     const cells = BALLS.map((_, i) => {
       const id = cellLabelId(row.id, i);
-      const label = id ? labelById(id) : labelById("none");
+      const label = id ? labelById(id) : labelById(noneLabelId());
       return label ? label.name : "";
     });
-    lines.push([MODES[state.mode].name, row.name, row.ha || ""].concat(cells).map(esc).join(","));
+    lines.push([MODES[state.mode].name + (isTrade() ? "（交換）" : ""), row.name, row.ha || ""].concat(cells).map(esc).join(","));
   });
-  download("oshaball-" + state.mode + ".csv", "\uFEFF" + lines.join("\r\n"), "text/csv;charset=utf-8");
+  download("oshaball-" + state.mode + (isTrade() ? "-trade" : "") + ".csv", "\uFEFF" + lines.join("\r\n"), "text/csv;charset=utf-8");
 }
 function importJsonFile(file){
   const reader = new FileReader();
@@ -866,7 +945,10 @@ function importJsonFile(file){
     if(!confirm("現在の全モードの塗り・ラベル設定・追加行を、読み込む内容で上書きします。よろしいですか？")) return;
     pushUndo();
     state = incoming;
-    selectedLabelId = state.labels[0].id;
+    selectedByLayer.owned = state.labels[0].id;
+    selectedByLayer.trade = "want";
+    selectedLabelId = selectedByLayer[state.layer];
+    syncLayerSwitch();
     applyMode(state.mode, false);
     saveState(); renderAll();
     alert("読み込みが完了しました。");
@@ -987,14 +1069,18 @@ async function buildImageCanvas(){
   ctx.fillStyle = "#1c1e21"; ctx.textBaseline = "alphabetic";
   const allModeRows = allRows();
   const total = allModeRows.length * balls.length;
-  const ownedIds = new Set(state.labels.filter(l => l.owned).map(l => l.id));
-  let owned = 0;
-  Object.values(curCells()).forEach(row => Object.values(row).forEach(id => { if(ownedIds.has(id)) owned++; }));
+  const ownedIds = isTrade() ? new Set(["want","offer"]) : new Set(state.labels.filter(l => l.owned).map(l => l.id));
+  let owned = 0, wantCnt = 0, offerCnt = 0;
+  Object.values(curCells()).forEach(row => Object.values(row).forEach(id => {
+    if(ownedIds.has(id)) owned++;
+    if(id === "want") wantCnt++;
+    if(id === "offer") offerCnt++;
+  }));
   const pct = total ? (owned / total * 100).toFixed(1) : "0.0";
   const today = new Date();
   const dateStr = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0") + "-" + String(today.getDate()).padStart(2, "0");
   ctx.font = "bold 40px " + font;
-  const imgTitle = "オシャボ管理アプリ（" + MODES[state.mode].name + "）";
+  const imgTitle = isTrade() ? "交換募集（" + MODES[state.mode].name + "）" : "オシャボ管理アプリ（" + MODES[state.mode].name + "）";
   ctx.fillText(imgTitle, pad, pad + 40);
   const imgTitleW = ctx.measureText(imgTitle).width;
   const creditText = "produce by くろ(@pokemonogatari8)";
@@ -1005,10 +1091,16 @@ async function buildImageCanvas(){
     ctx.textAlign = "left"; ctx.fillStyle = "#1c1e21";
   }
   ctx.font = "24px " + font; ctx.fillStyle = "#5f6368";
-  ctx.fillText("所持 " + owned + " / " + total + " マス（" + pct + "%）　表示 " + rows.length + " 匹　" + dateStr + " 作成", pad, pad + 82);
+  if(isTrade()){
+    const wantName = (labelById("want") || {}).name || "欲しい";
+    const offerName = (labelById("offer") || {}).name || "出せる";
+    ctx.fillText(wantName + " " + wantCnt + " マス　" + offerName + " " + offerCnt + " マス　表示 " + rows.length + " 匹　" + dateStr + " 作成", pad, pad + 82);
+  }else{
+    ctx.fillText("所持 " + owned + " / " + total + " マス（" + pct + "%）　表示 " + rows.length + " 匹　" + dateStr + " 作成", pad, pad + 82);
+  }
   let lx = pad; const ly = pad + 104;
   ctx.font = "22px " + font;
-  state.labels.forEach(label => {
+  (isTrade() ? state.tradeLabels.filter(l => l.id !== "tnone") : state.labels).forEach(label => {
     const w = 34 + ctx.measureText(label.name).width + 28;
     if(lx + w > width - pad){ lx = pad; }
     ctx.fillStyle = label.color;
@@ -1083,7 +1175,7 @@ async function buildImageCanvas(){
       for(let i = 0; i < block.indices.length; i++){
         const ballIdx = block.indices[i];
         const id = cellLabelId(row.id, ballIdx);
-        const label = id ? labelById(id) : labelById("none");
+        const label = id ? labelById(id) : labelById(noneLabelId());
         const x = x0 + nameW + i * cellW;
         ctx.fillStyle = label ? label.color : "#ffffff";
         ctx.fillRect(x, y, cellW, rowH);
@@ -1104,7 +1196,7 @@ async function generateImage(){
   let canvas;
   try{ canvas = await buildImageCanvas(); }
   catch(e){ alert("画像の生成に失敗しました。絞り込みで表示件数を減らして試してください。"); return; }
-  const filename = "oshaball-" + state.mode + ".png";
+  const filename = "oshaball-" + state.mode + (isTrade() ? "-trade" : "") + ".png";
   const show = url => {
     if(lastImageUrl && lastImageUrl.startsWith("blob:")) URL.revokeObjectURL(lastImageUrl);
     lastImageUrl = url;
@@ -1123,6 +1215,94 @@ async function generateImage(){
   }
 }
 
+/* ---------- 交換レイヤー ---------- */
+function syncLayerSwitch(){
+  document.querySelectorAll(".layer-btn").forEach(btn => {
+    btn.setAttribute("aria-pressed", String(btn.dataset.layer === state.layer));
+  });
+  $("tradeNote").hidden = !isTrade();
+  $("tradeRemakeBtn").hidden = !isTrade();
+}
+function buildTradeCellsFromOwned(mode){
+  const cells = {};
+  const owned = state.modes[mode].cells;
+  const rows = MODES[mode].rows.map(p => p[0]).concat(state.modes[mode].customRows.map(r => r.id));
+  const colCount = MODES[mode].balls.length;
+  rows.forEach(rowId => {
+    const out = {};
+    for(let i = 0; i < colCount; i++){
+      const id = owned[rowId] ? owned[rowId][i] : null;
+      const label = id ? state.labels.find(l => l.id === id) : null;
+      if(label && (label.name.includes("余り") || label.name.includes("交換"))){
+        out[i] = "offer";
+      }else if(!label || label.id === "none" || !label.owned){
+        out[i] = "want";
+      }
+    }
+    if(Object.keys(out).length) cells[rowId] = out;
+  });
+  return cells;
+}
+function openTradeDialog(mode, remake, prevMode){
+  pendingTrade = {mode, remake: !!remake, prevMode: prevMode || null};
+  $("tradeDialogTitle").textContent = remake ? "交換レイヤーを作り直す" : "交換レイヤーを作る";
+  $("tradeDialogText").textContent = remake
+    ? "「" + MODES[mode].name + "」の交換レイヤーを作り直します。今の交換の塗りは上書きされます（所持の塗りは変わりません）。"
+    : "「" + MODES[mode].name + "」の交換レイヤーはまだありません。作り方を選んでください。";
+  $("tradeDialog").showModal();
+}
+function finishTradeCreate(auto){
+  if(!pendingTrade) return;
+  const {mode, remake} = pendingTrade;
+  pendingTrade = null;
+  pushUndo();
+  state.trade[mode] = {created:true, cells: auto ? buildTradeCellsFromOwned(mode) : {}};
+  state.layer = "trade";
+  selectedLabelId = selectedByLayer.trade;
+  saveState();
+  syncLayerSwitch();
+  $("labelFilter").value = "";
+  renderAll();
+  $("tradeDialog").close();
+}
+function cancelTradeCreate(){
+  const pending = pendingTrade;
+  pendingTrade = null;
+  $("tradeDialog").close();
+  if(pending && !pending.remake){
+    if(pending.prevMode && pending.prevMode !== state.mode){
+      applyMode(pending.prevMode);
+    }
+    state.layer = "owned";
+    selectedLabelId = selectedByLayer.owned;
+    saveState();
+    syncLayerSwitch();
+    $("labelFilter").value = "";
+    renderAll();
+  }
+}
+function applyLayer(layer){
+  if(layer === state.layer) return;
+  if(layer === "trade" && !state.trade[state.mode].created){
+    openTradeDialog(state.mode, false, null);
+    return;
+  }
+  state.layer = layer;
+  selectedLabelId = selectedByLayer[layer];
+  saveState();
+  syncLayerSwitch();
+  $("labelFilter").value = "";
+  renderAll();
+}
+document.querySelectorAll(".layer-btn").forEach(btn => {
+  btn.addEventListener("click", () => applyLayer(btn.dataset.layer));
+});
+$("tradeAutoBtn").addEventListener("click", () => finishTradeCreate(true));
+$("tradeNewBtn").addEventListener("click", () => finishTradeCreate(false));
+$("tradeCancelBtn").addEventListener("click", cancelTradeCreate);
+$("tradeDialog").addEventListener("cancel", e => { e.preventDefault(); cancelTradeCreate(); });
+$("tradeRemakeBtn").addEventListener("click", () => openTradeDialog(state.mode, true, null));
+
 /* ---------- 初期化・イベント ---------- */
 function initFilters(){ initBallFilter(); }
 
@@ -1134,7 +1314,9 @@ $("starterFilter").addEventListener("change", renderBody);
 $("undoBtn").addEventListener("click", () => {
   const prev = undoStack.pop();
   if(prev === undefined) return;
-  state.modes = JSON.parse(prev);
+  const snap = JSON.parse(prev);
+  if(snap.modes){ state.modes = snap.modes; if(snap.trade) state.trade = snap.trade; }
+  else state.modes = snap;
   saveState(); renderAll(); updateUndoBtn();
 });
 $("labelEditBtn").addEventListener("click", () => { renderLabelEditor(); $("labelDialog").showModal(); });
@@ -1168,7 +1350,8 @@ $("rowDelete").addEventListener("click", () => {
   if(!confirm("行「" + row.name + "」を削除しますか？塗った内容も消えます。")) return;
   pushUndo();
   curModeData().customRows = curModeData().customRows.filter(r => r.id !== row.id);
-  delete curCells()[row.id];
+  delete state.modes[state.mode].cells[row.id];
+  delete state.trade[state.mode].cells[row.id];
   saveState(); $("rowDialog").close(); renderAll();
 });
 $("addRowBtn").addEventListener("click", () => $("addRowDialog").showModal());
@@ -1191,9 +1374,13 @@ $("addRowForm").addEventListener("submit", e => {
 document.querySelectorAll(".mode-btn").forEach(btn => {
   btn.addEventListener("click", () => {
     if(btn.dataset.mode === state.mode) return;
+    const prevMode = state.mode;
     applyMode(btn.dataset.mode);
     renderAll();
     $("tableWrap").scrollTop = 0;
+    if(isTrade() && !state.trade[state.mode].created){
+      openTradeDialog(state.mode, false, prevMode);
+    }
   });
 });
 document.querySelectorAll(".cat-btn").forEach(btn => {
@@ -1254,12 +1441,16 @@ window.addEventListener("resize", syncHeaderHeight);
 document.querySelector("details.filters").addEventListener("toggle", syncHeaderHeight);
 
 initFilters();
+syncLayerSwitch();
 syncColNameToggle();
 applyHeaderVisibility();
 applyMode(state.mode, false);
 renderAll();
 updateUndoBtn();
 saveState(); /* 旧形式からの移行結果を保存しておく */
+if(isTrade() && !state.trade[state.mode].created){
+  openTradeDialog(state.mode, false, null);
+}
 </script>
 </body>
 </html>
