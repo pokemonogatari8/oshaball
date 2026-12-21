@@ -7,211 +7,287 @@
 <meta name="description" content="ポケモンのオシャボ所持状況を色付けラベルで管理できる非公式ファンツール。データは各自のブラウザ内にのみ保存されます。">
 <style>
 :root{
-  --bg:#f6f7f9; --surface:#ffffff; --text:#1c1e21; --muted:#5f6368; --border:#d8dce1;
-  --accent:#2f6fed; --accent-text:#ffffff; --danger:#c62828; --header-h:0px; --name-w:112px;
+  --bg:#f6f7fb; --surface:#ffffff; --text:#1f2430; --muted:#6b7280; --border:#dfe3ee;
+  --red:#d92d20; --yellow:#f7c948; --blue:#2456e6; --name-w:112px;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+[hidden]{display:none !important}
 
-header.top{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--border);padding:6px 8px 4px;max-width:640px;margin:0 auto}
-.title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-#hideHeaderBtn{margin-left:auto;min-height:28px;padding:3px 9px;font-size:12px}
-#showHeaderBtn{position:fixed;right:10px;bottom:14px;z-index:40;min-height:34px;padding:6px 12px;font-size:12px;border:1px solid var(--border);border-radius:999px;background:var(--surface);box-shadow:0 2px 10px rgba(0,0,0,.22);opacity:.94}
-header.top[hidden]{display:none}
-h1{font-size:15px;margin:0}
-.credit{color:var(--muted);font-size:11px;white-space:nowrap}
-.credit a{color:var(--accent);text-decoration:none}
-.credit a:hover{text-decoration:underline}
-.progress{color:var(--muted);font-size:12px}
-.progress strong{color:var(--text);font-size:14px}
-.bar{height:5px;background:#e8eaed;border-radius:3px;overflow:hidden;margin:4px 0}
-.bar>div{height:100%;background:var(--accent);width:0;transition:width .2s}
+/* ---------- sticky header ---------- */
+header.top{position:sticky;top:0;z-index:30;background:rgba(246,247,251,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.hdr-inner{max-width:1024px;margin:0 auto;padding:8px 8px 0}
+.hdr-rows{display:flex;flex-direction:column;gap:8px}
+body.header-hidden .hdr-rows{display:none}
+#showHeaderBtn{position:fixed;right:12px;bottom:16px;z-index:40;height:40px;padding:0 18px;font-size:13px;font-weight:700;border:none;border-radius:999px;background:var(--text);color:#fff;box-shadow:0 4px 16px rgba(31,36,48,.3)}
 
-.mode-switch,.cat-switch,.layer-switch{display:flex;flex-wrap:wrap;gap:0;margin:6px 0 2px;border:1px solid var(--border);border-radius:10px;overflow:hidden;width:fit-content;max-width:100%}
-.mode-btn,.cat-btn,.layer-btn{border:none;background:var(--surface);padding:5px 9px;min-height:32px;font-size:13px;border-right:1px solid var(--border)}
-.mode-btn:last-child,.cat-btn:last-child,.layer-btn:last-child{border-right:none}
-.mode-btn[aria-pressed="true"],.cat-btn[aria-pressed="true"],.layer-btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-text);font-weight:700}
-.cat-switch{margin-top:4px}
-.layer-switch{margin-top:4px}
-.trade-note{font-size:12px;color:var(--muted);margin:2px 0 0}
-.cat-switch[hidden]{display:none}
-#imageDialog img{max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px;display:block}
-.palette{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.palette .hint{font-size:11px;color:var(--muted);width:100%}
-.chip{display:inline-flex;align-items:center;gap:5px;border:2px solid var(--border);background:var(--surface);border-radius:999px;padding:3px 9px 3px 6px;min-height:30px;font-size:13px}
-.chip .sw{width:17px;height:17px;border-radius:6px;border:1px solid rgba(0,0,0,.25);flex:none}
-.chip .cnt{color:var(--muted);font-size:12px}
-.chip[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px rgba(47,111,237,.25);font-weight:700}
+/* 1段目 */
+.row1{display:flex;align-items:flex-start;gap:8px}
+.progress-box{flex:1 1 auto;min-width:0;padding-top:2px}
+.progress-line{display:flex;align-items:baseline;gap:8px}
+#progressPct{font-size:24px;font-weight:800;line-height:1.1;letter-spacing:-.01em;white-space:nowrap}
+#progressPct.trade-title{font-size:20px}
+#progressSub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:none}
+.bar{display:flex;height:8px;background:#e6e9f2;border-radius:999px;overflow:hidden;margin-top:6px;max-width:340px}
+.bar>div{height:100%;width:0;transition:width .2s}
+#progressFill{background:var(--text)}
+#progressFill.want{background:var(--red)}
+#progressFill2{background:var(--blue)}
+.row1-actions{display:flex;gap:6px;align-items:center;flex:none;margin-left:auto}
+.icon-btn{width:36px;height:36px;flex:none;border-radius:50%;border:1px solid var(--border);background:var(--surface);display:inline-flex;align-items:center;justify-content:center;padding:0;color:var(--text)}
+.icon-btn svg{width:18px;height:18px}
+.icon-btn:disabled{opacity:.35;cursor:default}
+.pill-btn{height:36px;border-radius:999px;border:1px solid var(--border);background:var(--surface);padding:0 14px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.pill-btn svg{width:16px;height:16px;flex:none}
+.pill-btn.active{background:var(--text);color:#fff;border-color:var(--text)}
+#imageBtn{background:var(--red);border-color:var(--red);color:#fff}
+#tradeRemakeBtn{color:var(--red);border-color:#f3c6c2}
 
-.toolbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}
-.toolbar input[type="search"]{flex:1 1 130px;min-height:34px;font-size:14px;border:1px solid var(--border);border-radius:8px;padding:6px 10px;background:var(--surface)}
-.toolbar select{min-height:34px;font-size:13px;border:1px solid var(--border);border-radius:8px;padding:6px;background:var(--surface)}
-.btn{min-height:34px;border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:5px 10px;font-size:13px}
-.btn:hover{background:#eef1f5}
-.btn.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
-.btn.danger{color:var(--danger)}
-.btn:disabled{opacity:.45;cursor:default}
-details.filters{margin-top:5px}
-details.filters summary{cursor:pointer;color:var(--accent);font-size:14px;padding:4px 0}
-.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
-.filter-row label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
-.filter-row label.check-label{flex-direction:row;align-items:center;gap:5px;color:var(--text);align-self:flex-end;min-height:34px;padding:0 2px}
+/* 2段目 レイヤー */
+.layer-switch{display:flex;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:3px}
+.layer-btn{flex:1;height:32px;border:none;background:transparent;border-radius:999px;font-size:14px;font-weight:700;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.layer-btn[aria-pressed="true"]{background:var(--text);color:#fff}
+.layer-btn[data-layer="trade"][aria-pressed="true"]{background:var(--red)}
+
+/* 3段目 モード・カテゴリ */
+.mode-switch,.cat-switch{display:flex;gap:4px}
+.mode-btn,.cat-btn{flex:1 1 auto;height:36px;border:1px solid var(--border);background:var(--surface);border-radius:999px;font-size:12px;font-weight:700;padding:0 2px;white-space:nowrap;overflow:hidden}
+.mode-btn[aria-pressed="true"]{background:var(--text);color:#fff;border-color:var(--text)}
+.cat-btn[aria-pressed="true"]{background:var(--red);color:#fff;border-color:var(--red)}
+
+/* 4段目 検索・絞り込み */
+.search-row{display:flex;gap:6px}
+.search-box{flex:1 1 auto;display:flex;align-items:center;gap:6px;height:36px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:0 14px;min-width:0}
+.search-box svg{width:16px;height:16px;flex:none;color:var(--muted)}
+.search-box input{flex:1;min-width:0;border:none;background:transparent;font-size:14px;outline:none;padding:0}
+#filterToggleBtn{flex:none}
+#filterToggleBtn .fcount{font-size:11px;background:var(--yellow);color:var(--text);border-radius:999px;padding:0 6px;line-height:18px}
+.filter-panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px}
+.filter-row{display:flex;gap:10px;flex-wrap:wrap}
+.filter-row label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.filter-row select{height:36px;font-size:13px;border:1px solid var(--border);border-radius:999px;padding:0 10px;background:var(--surface)}
+.filter-row label.check-label{flex-direction:row;align-items:center;gap:6px;color:var(--text);font-size:13px;align-self:flex-end;height:36px}
 .filter-row label.check-label input{width:18px;height:18px;margin:0}
-.filter-note{font-size:12px;color:var(--muted);margin:6px 0 0}
+.filter-note{font-size:11px;color:var(--muted);margin:8px 0 0}
+.data-ops{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);align-items:center}
+.data-ops .ops-label{font-size:12px;font-weight:700;color:var(--muted);width:100%}
+.data-ops .note{font-size:11px;color:var(--muted);width:100%}
 
-main{padding:0 0 8px}
-.table-wrap{overflow-y:auto;overflow-x:hidden;max-height:calc(100dvh - var(--header-h));background:var(--surface)}
-.table-section{margin:0 auto;width:100%}
-.table-section h2{font-size:13px;margin:0;padding:8px 8px 4px;background:var(--surface)}
-.table-section.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.table-section.scroll-x h2{position:sticky;left:0}
-.table-section.scroll-x table{min-width:calc(var(--name-w) + 840px)}
-.table-section.scroll-x tbody th.name-col{position:sticky;left:0;z-index:5}
-.table-section.scroll-x thead th.name-col{position:sticky;left:0;z-index:12}
-table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed}
+/* 5段目 ラベル */
+.palette-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#palette{display:contents}
+.chip{display:inline-flex;align-items:center;gap:7px;height:36px;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:0 13px 0 5px;font-size:13px;font-weight:700}
+.chip .sw{width:24px;height:24px;border-radius:50%;border:1px solid rgba(31,36,48,.18);flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;line-height:1}
+.chip .cnt{color:var(--muted);font-size:11px;font-weight:400}
+.chip[aria-pressed="true"]{box-shadow:0 0 0 2px var(--yellow);border-color:transparent}
+.chip.eraser{padding-left:12px}
+.chip.eraser svg{width:15px;height:15px}
+.palette-toggles{display:inline-flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.hint{font-size:11px;color:var(--muted);margin:0;display:none}
+
+/* 列見出し（ヘッダー内） */
+#colHead{margin-top:8px}
+body.header-hidden #colHead{margin-top:0}
+.head-section{margin:0 auto;width:100%}
+.head-section.scroll-x{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.head-section.scroll-x::-webkit-scrollbar{display:none}
+.head-section table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed}
+.head-section.scroll-x table{min-width:calc(var(--name-w) + 1140px)}
+.head-section th{background:transparent;border-right:1px solid var(--border);padding:2px 0 4px;font-size:10px;font-weight:600;text-align:center;vertical-align:bottom;overflow:hidden}
+.head-section th.name-col{text-align:left;padding-left:6px;vertical-align:middle;color:var(--muted)}
+.head-section.scroll-x th.name-col{position:sticky;left:0;z-index:5;background:var(--bg)}
+.col-head-btn{background:none;border:none;padding:0;width:100%;display:block;border-radius:8px}
+.col-head-btn.selected{background:rgba(247,201,72,.45);box-shadow:inset 0 0 0 2px var(--yellow)}
+.ball-head{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden}
+.ball-pct{font-size:9px;color:var(--muted);line-height:1.2;font-weight:400;white-space:nowrap}
+.ball-img{width:24px;height:24px;object-fit:contain;display:block}
+.col-name{writing-mode:vertical-rl;text-orientation:upright;font-size:10px;font-weight:600;line-height:1.15;max-height:96px;overflow:hidden}
+
+/* ---------- 表 ---------- */
+main{max-width:1024px;margin:0 auto;padding:8px 8px 4px}
+#tableInfo{font-size:12px;color:var(--muted);margin:2px auto 6px}
+.table-section{margin:0 auto;width:100%;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.table-section.scroll-x{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+.table-section.scroll-x table{min-width:calc(var(--name-w) + 1140px)}
+table.grid-table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed}
 col.name-col-w{width:var(--name-w)}
-thead th{position:sticky;top:0;z-index:10;background:#f4f5f7;border-bottom:1px solid #9aa0a8;border-right:1px solid #c9ced6;padding:2px 0;font-size:11px;font-weight:600;text-align:center;vertical-align:bottom;overflow:hidden}
-thead th.name-col{text-align:left;padding-left:6px;vertical-align:middle}
-tbody th.name-col{background:var(--surface);border-bottom:1px solid #c9ced6;border-right:1px solid #9aa0a8;text-align:left;padding:0 3px 0 1px;font-weight:400;overflow:hidden}
-tbody tr:nth-child(even) th.name-col{background:#f7f8fa}
-.name-btn{background:none;border:none;padding:0;text-align:left;width:100%;display:flex;align-items:center;gap:1px;min-height:34px;overflow:hidden}
-.poke-img{width:32px;height:32px;object-fit:contain;flex:none}
-.poke-img-none{width:32px;flex:none}
+tbody th.name-col{background:var(--surface);border-bottom:1px solid var(--border);border-right:1px solid var(--border);text-align:left;padding:0 3px 0 1px;font-weight:400;overflow:hidden}
+tbody tr:last-child th.name-col,tbody tr:last-child td{border-bottom:none}
+.table-section.scroll-x tbody th.name-col{position:sticky;left:0;z-index:5}
+.name-btn{background:none;border:none;padding:0;text-align:left;width:100%;display:flex;align-items:center;gap:1px;height:34px;overflow:hidden}
+.poke-img{width:28px;height:28px;object-fit:contain;flex:none}
+.poke-img-none{width:28px;flex:none}
 .name-btn .txt{min-width:0;flex:1}
-.name-btn .nm{font-weight:700;font-size:12.5px;display:block;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.name-btn .nm{font-weight:700;font-size:12px;display:block;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .name-btn .meta{color:var(--muted);font-size:10px;display:block;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-tbody td{border-bottom:1px solid #c9ced6;border-right:1px solid #c9ced6;padding:0;text-align:center}
+tbody td{border-bottom:1px solid var(--border);border-right:1px solid var(--border);padding:0;text-align:center}
+tbody td:last-child{border-right:none}
 .cell{width:100%;height:34px;border:none;border-radius:0;background:#fff;padding:0;display:block;margin:0}
-.cell:hover{box-shadow:inset 0 0 0 2px rgba(0,0,0,.45)}
-.ball-head{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:0;overflow:hidden}
-.ball-pct{font-size:8.5px;color:var(--muted);line-height:1.15;font-weight:400;letter-spacing:-.04em;white-space:nowrap}
-.ball-img{width:min(30px,100%);height:auto;aspect-ratio:1;object-fit:contain;display:block}
-.col-name{writing-mode:vertical-rl;text-orientation:upright;font-size:11px;font-weight:600;line-height:1.15;letter-spacing:.02em;max-height:96px;overflow:hidden}
-.mark-head{writing-mode:vertical-rl;text-orientation:upright;font-size:12px;font-weight:600;line-height:1.15;letter-spacing:.02em;max-height:104px;overflow:hidden}
-thead th.mark-col{vertical-align:bottom;padding-bottom:3px}
+.cell:hover{box-shadow:inset 0 0 0 2px rgba(31,36,48,.45)}
 .empty-msg{padding:32px 16px;text-align:center;color:var(--muted)}
 
-footer{padding:16px 14px 40px;color:var(--muted);font-size:13px;max-width:860px;margin:auto}
-footer p{margin:6px 0}
+/* ---------- フッター ---------- */
+footer{max-width:1024px;margin:0 auto;padding:14px 12px 44px;color:var(--muted);font-size:12px}
+footer p{margin:5px 0}
+.credit a{color:var(--blue);text-decoration:none}
+.credit a:hover{text-decoration:underline}
+.footer-ops{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+footer details{margin-top:8px}
+footer summary{cursor:pointer;font-weight:700;color:var(--text);font-size:12px}
 
-dialog{border:1px solid var(--border);border-radius:14px;padding:0;max-width:min(560px,94vw);width:100%;background:var(--surface);color:var(--text)}
-dialog::backdrop{background:rgba(0,0,0,.45)}
+/* ---------- ダイアログ ---------- */
+dialog{border:1px solid var(--border);border-radius:16px;padding:0;max-width:min(560px,94vw);width:100%;background:var(--surface);color:var(--text)}
+dialog::backdrop{background:rgba(31,36,48,.45)}
 .dlg-body{padding:16px}
 .dlg-body h2{margin:0 0 10px;font-size:17px}
 .dlg-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;justify-content:flex-end}
+.btn{min-height:36px;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:5px 14px;font-size:13px;font-weight:700}
+.btn.primary{background:var(--text);color:#fff;border-color:var(--text)}
+.btn.danger{color:var(--red)}
+.btn:disabled{opacity:.45;cursor:default}
+#imageDialog img{max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px;display:block}
 .label-row{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
-.label-row input[type="color"]{width:44px;height:40px;border:1px solid var(--border);border-radius:8px;padding:2px;background:#fff;flex:none}
-.label-row input[type="text"]{flex:1 1 130px;min-height:40px;border:1px solid var(--border);border-radius:8px;padding:6px 10px}
+.label-row input[type="color"]{width:44px;height:40px;border:1px solid var(--border);border-radius:10px;padding:2px;background:#fff;flex:none}
+.label-row input[type="text"]{flex:1 1 130px;min-height:40px;border:1px solid var(--border);border-radius:10px;padding:6px 10px}
 .label-row .owned-wrap{font-size:13px;display:flex;align-items:center;gap:4px}
-.label-row .icon-btn{min-width:40px;min-height:40px;border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:4px 8px}
+.label-row .icon-btn{width:auto;height:40px;border-radius:999px;padding:4px 12px;font-size:13px}
+.label-row .icon-btn.del{color:var(--red)}
+#labelEditorNote{color:var(--red);font-size:13px;margin:8px 0 0}
+#confirmDialog{max-width:min(420px,94vw)}
+#confirmText{font-size:14px;margin:0}
 .form-grid{display:grid;gap:10px}
 .form-grid label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
-.form-grid input,.form-grid select{min-height:42px;border:1px solid var(--border);border-radius:8px;padding:6px 10px;background:var(--surface);color:var(--text)}
+.form-grid input,.form-grid select{min-height:42px;border:1px solid var(--border);border-radius:10px;padding:6px 10px;background:var(--surface);color:var(--text)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media (min-width:641px){
+
+@media (min-width:640px){
   :root{--name-w:160px}
-  .poke-img{width:38px;height:38px}
-  .poke-img-none{width:38px}
-  .name-btn .nm{font-size:14px}
-  .name-btn .meta{font-size:11px}
-  .ball-pct{font-size:10px}
+  .hdr-inner{padding:10px 16px 0}
+  main{padding:10px 16px 4px}
+  footer{padding-left:16px;padding-right:16px}
+  #progressSub{display:inline}
+  .mode-btn,.cat-btn{font-size:14px}
+  .hint{display:block}
+  .poke-img{width:32px;height:32px}
+  .poke-img-none{width:32px}
+  .name-btn .nm{font-size:13px}
 }
 </style>
 </head>
 <body>
 <header class="top" id="topHeader">
-  <div class="title-row">
-    <h1>オシャボ管理アプリ</h1>
-    <span class="credit">produce by くろ(<a href="https://x.com/pokemonogatari8" target="_blank" rel="noopener noreferrer">@pokemonogatari8</a>)</span>
-    <span class="progress" id="progressText" aria-live="polite"></span>
-    <button class="btn" id="hideHeaderBtn" type="button" aria-label="上部の操作エリアを隠す">上部を隠す</button>
-  </div>
-  <div class="mode-switch" role="group" aria-label="モード切替">
+ <div class="hdr-inner">
+  <div class="hdr-rows">
+   <div class="row1">
+    <div class="progress-box">
+     <div class="progress-line"><span id="progressPct" aria-live="polite">0%</span><span id="progressSub"></span></div>
+     <div class="bar" role="progressbar" id="progressBar" aria-label="コンプ率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progressFill"></div><div id="progressFill2"></div></div>
+    </div>
+    <div class="row1-actions">
+     <button class="icon-btn" id="undoBtn" type="button" aria-label="元に戻す" title="元に戻す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+     <button class="icon-btn" id="labelEditBtn" type="button" aria-label="ラベル編集" title="ラベル編集"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.6 2.6 21.4 11.4a2 2 0 0 1 0 2.8l-7.2 7.2a2 2 0 0 1-2.8 0L2.6 12.6A2 2 0 0 1 2 11.2V4a2 2 0 0 1 2-2h7.2a2 2 0 0 1 1.4.6Z"/><circle cx="7.5" cy="7.5" r="1" fill="currentColor"/></svg></button>
+     <button class="pill-btn" id="tradeRemakeBtn" type="button" hidden>作り直す</button>
+     <button class="icon-btn" id="addRowBtn" type="button" aria-label="行を追加" title="行を追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+     <button class="icon-btn" id="exportCsvBtn" type="button" aria-label="CSV書き出し" title="CSV書き出し"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg></button>
+     <button class="pill-btn" id="imageBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>画像で保存</button>
+    </div>
+   </div>
+   <div class="layer-switch" role="group" aria-label="レイヤー切替">
+    <button class="layer-btn" type="button" data-layer="owned" aria-pressed="true">所持</button>
+    <button class="layer-btn" type="button" data-layer="trade" aria-pressed="false">⇄ 交換募集</button>
+   </div>
+   <div class="mode-switch" role="group" aria-label="モード切替">
     <button class="mode-btn" type="button" data-mode="oshaball" aria-pressed="true">オシャボ</button>
     <button class="mode-btn" type="button" data-mode="legend" aria-pressed="false">伝説・幻</button>
     <button class="mode-btn" type="button" data-mode="shop" aria-pressed="false">ショップボール＋マスター</button>
     <button class="mode-btn" type="button" data-mode="mark" aria-pressed="false">証</button>
-  </div>
-  <div class="layer-switch" role="group" aria-label="レイヤー切替">
-    <button class="layer-btn" type="button" data-layer="owned" aria-pressed="true">所持</button>
-    <button class="layer-btn" type="button" data-layer="trade" aria-pressed="false">交換</button>
-  </div>
-  <p class="trade-note" id="tradeNote" hidden>交換レイヤー表示中です。ここで塗り替えても所持の塗りは変わりません。</p>
-  <div class="cat-switch" id="catSwitch" role="group" aria-label="証カテゴリ切替" hidden>
+   </div>
+   <div class="cat-switch" id="catSwitch" role="group" aria-label="証カテゴリ切替" hidden>
     <button class="cat-btn" type="button" data-cat="0" aria-pressed="true">時間</button>
     <button class="cat-btn" type="button" data-cat="1" aria-pressed="false">天気</button>
     <button class="cat-btn" type="button" data-cat="2" aria-pressed="false">姿</button>
     <button class="cat-btn" type="button" data-cat="3" aria-pressed="false">気分</button>
     <button class="cat-btn" type="button" data-cat="4" aria-pressed="false">その他</button>
-  </div>
-  <div class="bar" role="progressbar" id="progressBar" aria-label="コンプ率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progressFill"></div></div>
-
-  <div class="palette" id="palette" role="group" aria-label="ラベル（凡例）">
-    <span class="hint" id="paletteHint">ラベルを選んでからマスをタップすると塗れます。色と名前は「ラベル編集」で自由に変えられます。</span>
-  </div>
-
-  <div class="toolbar">
-    <input type="search" id="searchInput" placeholder="ポケモン名・夢特性で検索" aria-label="ポケモン名・夢特性で検索">
-    <select id="sortSelect" aria-label="並び替え">
-      <option value="kana">五十音順</option>
-      <option value="dex">図鑑番号順</option>
-    </select>
-    <button class="btn" id="undoBtn" type="button">元に戻す</button>
-    <button class="btn" id="labelEditBtn" type="button">ラベル編集</button>
-    <button class="btn" id="imageBtn" type="button">画像で保存</button>
-    <button class="btn" id="tradeRemakeBtn" type="button" hidden>交換を作り直す</button>
-    <button class="btn" id="colNameToggle" type="button" aria-pressed="false">名前表示：オフ</button>
-  </div>
-
-  <details class="filters">
-    <summary>絞り込み・データ操作</summary>
+   </div>
+   <div class="search-row">
+    <label class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input type="search" id="searchInput" placeholder="名前・夢特性で検索" aria-label="ポケモン名・夢特性で検索"></label>
+    <button class="pill-btn" id="filterToggleBtn" type="button" aria-expanded="false" aria-controls="filterPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5Z"/></svg>絞り込み<span class="fcount" id="filterCount" hidden></span></button>
+   </div>
+   <div class="filter-panel" id="filterPanel" hidden>
     <div class="filter-row">
-      <label><span id="ballFilterLabel">ボール</span>
-        <select id="ballFilter"><option value="">すべてのボール</option></select>
-      </label>
-      <label>ラベル
-        <select id="labelFilter"><option value="">すべてのラベル</option></select>
-      </label>
-      <label class="check-label"><input type="checkbox" id="starterFilter">御三家のみ</label>
+     <label>並び順
+      <select id="sortSelect" aria-label="並び替え">
+       <option value="kana">五十音順</option>
+       <option value="dex">図鑑番号順</option>
+      </select>
+     </label>
+     <label><span id="ballFilterLabel">ボール</span>
+      <select id="ballFilter"><option value="">すべてのボール</option></select>
+     </label>
+     <label>ラベル
+      <select id="labelFilter"><option value="">すべてのラベル</option></select>
+     </label>
+     <label class="check-label"><input type="checkbox" id="starterFilter">御三家のみ</label>
     </div>
-    <p class="filter-note" id="filterNote">ボールとラベルを指定すると、そのボールにそのラベルが付いたポケモンだけを表示します。ボールだけの場合はそのボールに何か塗られている行、ラベルだけの場合はどこかのボールにそのラベルが付いた行を表示します。</p>
-    <div class="toolbar">
-      <button class="btn" id="addRowBtn" type="button">行を追加</button>
-      <button class="btn" id="exportJsonBtn" type="button">バックアップ書き出し（JSON）</button>
-      <button class="btn" id="importJsonBtn" type="button">バックアップ読み込み</button>
-      <input type="file" id="importFile" accept="application/json,.json" class="sr-only" aria-label="バックアップファイルを選択">
-      <button class="btn" id="exportCsvBtn" type="button">CSV書き出し</button>
+    <p class="filter-note" id="filterNote"></p>
+    <div class="data-ops">
+     <span class="ops-label">データ・バックアップ</span>
+     <button class="pill-btn js-export-json" id="exportJsonBtn" type="button">バックアップ書き出し（JSON）</button>
+     <button class="pill-btn js-import-json" id="importJsonBtn" type="button">バックアップ読み込み</button>
+     <input type="file" id="importFile" accept="application/json,.json" class="sr-only" aria-label="バックアップファイルを選択">
+     <button class="pill-btn" id="labelEditBtn2" type="button">ラベル編集</button>
+     <span class="note">塗った内容はこのブラウザ内にのみ保存されます。端末・ブラウザを変える前や、定期的にバックアップ書き出しをしておくと安心です。</span>
     </div>
-  </details>
+   </div>
+   <div class="palette-row">
+    <div id="palette" role="group" aria-label="ラベル（凡例）"></div>
+    <span class="palette-toggles">
+     <button class="pill-btn" id="colNameToggle" type="button" aria-pressed="false">名前表示</button>
+     <button class="pill-btn" id="hideHeaderBtn" type="button" aria-label="上部の操作エリアを隠す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c7 0 10 7 10 7a17.6 17.6 0 0 1-3.2 3.7M6.6 6.9A16.9 16.9 0 0 0 2 12s3 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/></svg>上部を隠す</button>
+    </span>
+   </div>
+   <p class="hint" id="paletteHint"></p>
+  </div>
+  <div id="colHead"></div>
+ </div>
 </header>
 <button id="showHeaderBtn" type="button" hidden aria-label="上部の操作エリアを表示する">操作を表示</button>
 
 <main>
-  <div class="table-wrap" id="tableWrap">
+  <div id="tableWrap">
+    <p id="tableInfo" aria-live="polite"></p>
     <div id="tables"></div>
     <p class="empty-msg" id="emptyMsg" hidden>条件に合うポケモンがいません。</p>
   </div>
 </main>
 
 <footer>
-  <p class="credit" style="font-size:13px">produce by くろ(<a href="https://x.com/pokemonogatari8" target="_blank" rel="noopener noreferrer">@pokemonogatari8</a>)</p>
-  <p>非公式のファンツールです。ポケモンおよび各名称の権利は各権利者に帰属します。</p>
-  <p>塗った内容・ラベル設定は、各自のブラウザ内（localStorage）にのみ保存されます。サーバーには送信されません。</p>
-  <p>ブラウザのサイトデータを削除したり、端末やブラウザを変えたりすると保存内容は消えます。大切なデータは「バックアップ書き出し（JSON）」で定期的に保存しておくことをおすすめします。</p>
-  <p>モードは4つあります。「オシャボ」は未進化ポケモンとリージョンフォーム×オシャボ11種、「伝説・幻」は伝説・幻ポケモン×オシャボ11種、「ショップボール＋マスター」は同じポケモン一覧×ショップボール等14種、「証」は同じポケモン一覧×あかし53種で、時間・天気・姿・気分・その他のカテゴリタブで切り替えて表示します（画像で保存すると全カテゴリが1枚に収まります）。塗りはモードごとに別々に保存されます。足りないフォーム等は「行を追加」で足せます（追加行もモードごとです）。</p>
-  <p>「画像で保存」で、現在のモード・絞り込み結果の表をPNG画像にできます。</p>
-  <p>「所持／交換」の切り替えで交換レイヤーが使えます。交換レイヤーは所持の塗りとは別に保存され、「欲しい」「出せる」を色付けして交換募集の画像を作れます。初めて開くときは、所持データから自動で作るか、空から新規作成するかを選べます。</p>
+  <p class="credit">produce by くろ(<a href="https://x.com/pokemonogatari8" target="_blank" rel="noopener noreferrer">@pokemonogatari8</a>)</p>
+  <p>非公式ファンツールです。ポケモンおよび各名称の権利は各権利者に帰属します。</p>
+  <p>塗った内容・ラベル設定は、各自のブラウザ内（localStorage）にのみ保存されます。サーバーには送信されません。ブラウザのサイトデータを削除したり、端末やブラウザを変えたりすると保存内容は消えるため、大切なデータはバックアップ書き出し（JSON）で定期的に保存しておくことをおすすめします。バックアップは上の「絞り込み」パネル内、または下のボタンから書き出し・読み込みできます。</p>
+  <div class="footer-ops">
+    <button class="pill-btn js-export-json" type="button">バックアップ書き出し（JSON）</button>
+    <button class="pill-btn js-import-json" type="button">バックアップ読み込み</button>
+  </div>
+  <details>
+    <summary>使い方</summary>
+    <p>ラベルを選んでからマスをタップすると塗れます。色と名前は「ラベル編集」で自由に変えられ、ラベルの追加・削除・並び替えもできます。名前をタップすると、その行の一括塗りができます。列見出しのアイコンをタップすると、その列で絞り込めます。</p>
+    <p>モードは4つあります。「オシャボ」は未進化ポケモンとリージョンフォーム×オシャボ11種、「伝説・幻」は伝説・幻ポケモン×オシャボ11種、「ショップボール＋マスター」は同じポケモン一覧×ショップボール等14種、「証」は同じポケモン一覧×あかし53種で、時間・天気・姿・気分・その他のカテゴリタブで切り替えて表示します（画像で保存すると全カテゴリが1枚に収まります）。塗りはモードごとに別々に保存されます。足りないフォーム等は右上の＋（行を追加）で足せます（追加行もモードごとです）。</p>
+    <p>「所持／交換募集」の切り替えで交換レイヤーが使えます。交換レイヤーは所持の塗りとは別に保存され、「欲しい」「出せる」を色付けして交換募集の画像を作れます。初めて開くときは、所持データから自動で作るか、空から新規作成するかを選べます。</p>
+    <p>「画像で保存」で、現在のモード・絞り込み結果の表をPNG画像にできます。「CSV書き出し」は右上のダウンロードアイコンからできます。</p>
+  </details>
 </footer>
 
 <dialog id="labelDialog" aria-labelledby="labelDialogTitle">
   <div class="dlg-body">
     <h2 id="labelDialogTitle">ラベル編集</h2>
-    <p style="color:var(--muted);font-size:13px;margin:0 0 6px">名前と色を自由に決められます。「所持として数える」にチェックしたラベルがコンプ率に数えられます。ラベルを削除すると、そのラベルで塗られたマスは未設定に戻ります。</p>
+    <p id="labelDialogDesc" style="color:var(--muted);font-size:13px;margin:0 0 6px">名前と色を自由に決められます。「所持として数える」にチェックしたラベルがコンプ率に数えられます。ラベルを削除すると、そのラベルで塗られたマスは未設定に戻ります。</p>
     <div id="labelEditorList"></div>
+    <p id="labelEditorNote" role="status" hidden></p>
     <div class="dlg-actions" style="justify-content:space-between">
       <button class="btn" id="addLabelBtn" type="button">＋ ラベルを追加</button>
       <button class="btn primary" id="labelDialogClose" type="button">閉じる</button>
@@ -268,6 +344,16 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <div class="dlg-actions">
       <a class="btn primary" id="imageDownloadLink" href="#" download="oshaball.png" style="text-decoration:none;display:inline-flex;align-items:center">PNGをダウンロード</a>
       <button class="btn" id="imageDialogClose" type="button">閉じる</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="confirmDialog" aria-labelledby="confirmText">
+  <div class="dlg-body">
+    <p id="confirmText"></p>
+    <div class="dlg-actions">
+      <button class="btn" id="confirmCancelBtn" type="button">キャンセル</button>
+      <button class="btn primary" id="confirmOkBtn" type="button">OK</button>
     </div>
   </div>
 </dialog>
@@ -436,6 +522,7 @@ function normalizeTrade(parsedTrade){
   return trade;
 }
 let state = loadState();
+let eraserActive = false;
 let selectedLabelId = state.layer === "trade" ? "want" : (state.labels[0] ? state.labels[0].id : null);
 const selectedByLayer = {owned: state.labels[0] ? state.labels[0].id : null, trade:"want"};
 let pendingTrade = null; /* {mode, remake, prevMode} */
@@ -570,27 +657,69 @@ function paintCell(rowId, ballIdx){
 /* ---------- 描画 ---------- */
 const $ = id => document.getElementById(id);
 
+/* アプリ内確認ダイアログ。window.confirm はファイルプレビューや
+   sandbox iframe 等の環境では表示されず false が返り「無反応」に
+   見えるため使わない。 */
+let confirmResolve = null;
+function askConfirm(message, okLabel){
+  return new Promise(resolve => {
+    const dlg = $("confirmDialog");
+    $("confirmText").textContent = message;
+    $("confirmOkBtn").textContent = okLabel || "OK";
+    confirmResolve = resolve;
+    try{ dlg.showModal(); }
+    catch(e){ confirmResolve = null; resolve(false); }
+  });
+}
+function settleConfirm(result){
+  const dlg = $("confirmDialog");
+  if(dlg.open) dlg.close();
+  if(confirmResolve){ const r = confirmResolve; confirmResolve = null; r(result); }
+}
+
 function renderPalette(){
   const pal = $("palette");
-  pal.querySelectorAll(".chip").forEach(el => el.remove());
+  pal.innerHTML = "";
   $("paletteHint").textContent = isTrade()
     ? "交換レイヤーです。「欲しい」「出せる」を選んでマスをタップしてください。所持の塗りは変わりません。"
     : "ラベルを選んでからマスをタップすると塗れます。色と名前は「ラベル編集」で自由に変えられます。";
   const counts = {};
   Object.values(curCells()).forEach(row => Object.values(row).forEach(id => { counts[id] = (counts[id]||0)+1; }));
+  const totalCells = allRows().length * BALLS.length;
+  const painted = Object.values(counts).reduce((a,b) => a+b, 0);
   activeLabels().forEach(label => {
+    const selected = !eraserActive && label.id === selectedLabelId;
     const btn = document.createElement("button");
     btn.type = "button"; btn.className = "chip";
-    btn.setAttribute("aria-pressed", String(label.id === selectedLabelId));
+    btn.setAttribute("aria-pressed", String(selected));
     btn.setAttribute("aria-label", "ラベル「" + label.name + "」を選ぶ");
     const sw = document.createElement("span"); sw.className = "sw"; sw.style.background = label.color;
+    if(selected){
+      sw.textContent = "✓";
+      const m = /^#([0-9a-fA-F]{6})$/.exec(label.color || "");
+      let dark = false;
+      if(m){ const n = parseInt(m[1], 16); dark = (0.299*(n>>16) + 0.587*((n>>8)&255) + 0.114*(n&255)) > 170; }
+      sw.style.color = dark ? "#1f2430" : "#ffffff";
+    }
     const nm = document.createElement("span"); nm.textContent = label.name;
     const cnt = document.createElement("span"); cnt.className = "cnt";
-    cnt.textContent = label.id === noneLabelId() ? "" : (counts[label.id]||0) + "マス";
+    cnt.textContent = (label.id === noneLabelId() ? Math.max(0, totalCells - painted) : (counts[label.id]||0)).toLocaleString("ja-JP");
     btn.append(sw, nm, cnt);
-    btn.addEventListener("click", () => { selectedLabelId = label.id; selectedByLayer[state.layer] = label.id; renderPalette(); });
+    btn.addEventListener("click", () => { eraserActive = false; selectedLabelId = label.id; selectedByLayer[state.layer] = label.id; renderPalette(); });
     pal.appendChild(btn);
   });
+  const eraser = document.createElement("button");
+  eraser.type = "button"; eraser.className = "chip eraser";
+  eraser.setAttribute("aria-pressed", String(eraserActive));
+  eraser.setAttribute("aria-label", "消す（未設定に戻す）");
+  eraser.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3a2.4 2.4 0 0 1 0-3.4l9.6-9.6a2.4 2.4 0 0 1 3.4 0l5.6 5.6a2.4 2.4 0 0 1 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg><span>消す</span>';
+  eraser.addEventListener("click", () => {
+    eraserActive = true;
+    selectedLabelId = noneLabelId();
+    selectedByLayer[state.layer] = selectedLabelId;
+    renderPalette();
+  });
+  pal.appendChild(eraser);
   // ラベル絞り込みの選択肢も同期
   const lf = $("labelFilter"); const prev = lf.value;
   lf.innerHTML = '<option value="">すべてのラベル</option>';
@@ -602,6 +731,22 @@ function renderPalette(){
   lf.value = [...lf.options].some(o => o.value === prev) ? prev : "";
 }
 
+let progressStats = {owned:0, total:0, want:0, offer:0};
+let visibleRowCount = null;
+function updateTableInfo(){
+  const el = $("tableInfo");
+  if(!el || visibleRowCount === null) return;
+  if(isTrade()){
+    const wantName = (labelById("want") || {}).name || "欲しい";
+    const offerName = (labelById("offer") || {}).name || "出せる";
+    el.textContent = visibleRowCount.toLocaleString("ja-JP") + "匹を表示中・" + wantName + " " +
+      progressStats.want.toLocaleString("ja-JP") + " ／ " + offerName + " " +
+      progressStats.offer.toLocaleString("ja-JP") + " マス";
+  }else{
+    el.textContent = visibleRowCount.toLocaleString("ja-JP") + "匹を表示中・所持 " +
+      progressStats.owned.toLocaleString("ja-JP") + " / " + progressStats.total.toLocaleString("ja-JP") + " マス";
+  }
+}
 function renderProgress(){
   const rows = allRows();
   const total = rows.length * BALLS.length;
@@ -612,15 +757,32 @@ function renderProgress(){
     if(id === "want") wantCnt++;
     if(id === "offer") offerCnt++;
   }));
+  progressStats = {owned, total, want:wantCnt, offer:offerCnt};
   const pct = total ? (owned / total * 100) : 0;
+  const pctEl = $("progressPct");
   if(isTrade()){
     const wantName = (labelById("want") || {}).name || "欲しい";
     const offerName = (labelById("offer") || {}).name || "出せる";
-    $("progressText").innerHTML = MODES[state.mode].name + "（交換）：" + wantName + " <strong>" + wantCnt + "</strong> ／ " + offerName + " <strong>" + offerCnt + "</strong> マス";
+    pctEl.textContent = "交換募集";
+    pctEl.classList.add("trade-title");
+    $("progressSub").textContent = MODES[state.mode].name + "：" + wantName + " " + wantCnt.toLocaleString("ja-JP") +
+      " ／ " + offerName + " " + offerCnt.toLocaleString("ja-JP") + " マス";
+    const fill = $("progressFill");
+    fill.classList.add("want");
+    fill.style.width = (total ? wantCnt / total * 100 : 0) + "%";
+    $("progressFill2").style.width = (total ? offerCnt / total * 100 : 0) + "%";
+    $("progressBar").setAttribute("aria-label", "交換募集（" + wantName + "と" + offerName + "の割合）");
   }else{
-    $("progressText").innerHTML = MODES[state.mode].name + "：所持 <strong>" + owned + "</strong> / " + total + " マス（" + pct.toFixed(1) + "%）";
+    pctEl.textContent = pct.toFixed(1) + "%";
+    pctEl.classList.remove("trade-title");
+    $("progressSub").textContent = MODES[state.mode].name + "：所持 " + owned.toLocaleString("ja-JP") +
+      " / " + total.toLocaleString("ja-JP") + " マス";
+    const fill = $("progressFill");
+    fill.classList.remove("want");
+    fill.style.width = pct + "%";
+    $("progressFill2").style.width = "0%";
+    $("progressBar").setAttribute("aria-label", "コンプ率");
   }
-  $("progressFill").style.width = pct + "%";
   $("progressBar").setAttribute("aria-valuenow", pct.toFixed(1));
   const perBall = BALLS.map(() => 0);
   Object.values(curCells()).forEach(row => Object.entries(row).forEach(([i, id]) => {
@@ -630,6 +792,7 @@ function renderProgress(){
     const i = Number(el.dataset.ball);
     el.textContent = (rows.length && perBall[i] !== undefined ? Math.round(perBall[i] / rows.length * 100) : 0) + "%";
   });
+  updateTableInfo();
 }
 
 /* 御三家（各世代の最初の3匹・未進化27種）の図鑑番号 */
@@ -674,31 +837,46 @@ function sortedRows(rows, sort){
 
 function renderHead(){
   const container = $("tables");
+  const headContainer = $("colHead");
   container.innerHTML = "";
+  headContainer.innerHTML = "";
   container.dataset.signature = sectionsSignature();
   currentSections().forEach((sec, secIdx) => {
-    const section = document.createElement("section");
-    section.className = "table-section" + (sec.scrollX ? " scroll-x" : "");
-    section.style.maxWidth = sec.scrollX ? "100%" : "min(100%, calc(var(--name-w) + " + (sec.indices.length * 38) + "px))";
-    const table = document.createElement("table");
-    table.className = "grid-table";
-    table.setAttribute("aria-label", "ポケモンと" + MODES[state.mode].name + (sec.title ? "（" + sec.title + "）" : "") + "の所持表");
-    const colgroup = document.createElement("colgroup");
-    const nameCol = document.createElement("col"); nameCol.className = "name-col-w";
-    colgroup.appendChild(nameCol);
-    for(let i = 0; i < sec.indices.length; i++) colgroup.appendChild(document.createElement("col"));
-    table.appendChild(colgroup);
+    const maxW = sec.scrollX ? "100%" : "min(100%, calc(var(--name-w) + " + (sec.indices.length * 38) + "px))";
+    $("tableInfo").style.maxWidth = maxW;
+    // 列見出し（stickyヘッダー内）
+    const headSection = document.createElement("section");
+    headSection.className = "head-section" + (sec.scrollX ? " scroll-x" : "");
+    headSection.style.maxWidth = maxW;
+    const headTable = document.createElement("table");
+    headTable.setAttribute("aria-label", MODES[state.mode].colLabel + "列見出し");
+    const hColgroup = document.createElement("colgroup");
+    const hNameCol = document.createElement("col"); hNameCol.className = "name-col-w";
+    hColgroup.appendChild(hNameCol);
+    for(let i = 0; i < sec.indices.length; i++) hColgroup.appendChild(document.createElement("col"));
+    headTable.appendChild(hColgroup);
     const head = document.createElement("thead");
     const tr = document.createElement("tr");
     const th = document.createElement("th");
     th.className = "name-col"; th.scope = "col"; th.textContent = "ポケモン";
     tr.appendChild(th);
     for(let i = 0; i < sec.indices.length; i++){
-      const ball = BALLS[sec.indices[i]];
+      const ballIdx = sec.indices[i];
+      const ball = BALLS[ballIdx];
       const th2 = document.createElement("th"); th2.scope = "col";
       th2.title = ball.name;
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = "col-head-btn";
+      btn.dataset.ball = String(ballIdx);
+      btn.setAttribute("aria-label", ball.name + "で絞り込む");
+      btn.setAttribute("aria-pressed", "false");
+      btn.addEventListener("click", () => {
+        const bf = $("ballFilter");
+        bf.value = bf.value === String(ballIdx) ? "" : String(ballIdx);
+        renderBody();
+      });
       const wrap = document.createElement("span"); wrap.className = "ball-head";
-      const pct = document.createElement("span"); pct.className = "ball-pct"; pct.dataset.ball = String(sec.indices[i]); pct.textContent = "0%";
+      const pct = document.createElement("span"); pct.className = "ball-pct"; pct.dataset.ball = String(ballIdx); pct.textContent = "0%";
       const sprite = ball.slug ? (BALL_SPRITES[ball.slug] || MARK_SPRITES[ball.slug]) : null;
       if(sprite){
         const img = document.createElement("img"); img.className = "ball-img";
@@ -712,24 +890,66 @@ function renderHead(){
         }
         wrap.appendChild(pct);
       }else{
-        th2.classList.add("mark-col");
-        const nm = document.createElement("span"); nm.className = "mark-head";
+        const nm = document.createElement("span"); nm.className = "col-name";
         nm.textContent = ball.short; nm.title = ball.name;
         wrap.append(nm, pct);
       }
-      th2.appendChild(wrap);
-      th2.setAttribute("aria-label", ball.name);
+      btn.appendChild(wrap);
+      th2.appendChild(btn);
       tr.appendChild(th2);
     }
     head.appendChild(tr);
-    table.appendChild(head);
+    headTable.appendChild(head);
+    headSection.appendChild(headTable);
+    headContainer.appendChild(headSection);
+    // 本体テーブル
+    const section = document.createElement("section");
+    section.className = "table-section" + (sec.scrollX ? " scroll-x" : "");
+    section.style.maxWidth = maxW;
+    const table = document.createElement("table");
+    table.className = "grid-table";
+    table.setAttribute("aria-label", "ポケモンと" + MODES[state.mode].name + (sec.title ? "（" + sec.title + "）" : "") + "の所持表");
+    const colgroup = document.createElement("colgroup");
+    const nameCol = document.createElement("col"); nameCol.className = "name-col-w";
+    colgroup.appendChild(nameCol);
+    for(let i = 0; i < sec.indices.length; i++) colgroup.appendChild(document.createElement("col"));
+    table.appendChild(colgroup);
     const body = document.createElement("tbody");
     body.className = "grid-body";
     body.dataset.section = String(secIdx);
     table.appendChild(body);
     section.appendChild(table);
     container.appendChild(section);
+    if(sec.scrollX){
+      let syncing = false;
+      const sync = (from, to) => {
+        if(syncing) return;
+        syncing = true;
+        to.scrollLeft = from.scrollLeft;
+        requestAnimationFrame(() => { syncing = false; });
+      };
+      section.addEventListener("scroll", () => sync(section, headSection), {passive:true});
+      headSection.addEventListener("scroll", () => sync(headSection, section), {passive:true});
+    }
   });
+  syncColHeadFilter();
+}
+function syncColHeadFilter(){
+  const v = $("ballFilter").value;
+  document.querySelectorAll(".col-head-btn").forEach(btn => {
+    const on = v !== "" && btn.dataset.ball === v;
+    btn.classList.toggle("selected", on);
+    btn.setAttribute("aria-pressed", String(on));
+  });
+}
+function syncFilterBtn(){
+  const f = currentFilters();
+  const n = (f.ball !== "" ? 1 : 0) + (f.label ? 1 : 0) + (f.starter ? 1 : 0);
+  const btn = $("filterToggleBtn");
+  btn.classList.toggle("active", n > 0);
+  const badge = $("filterCount");
+  badge.hidden = n === 0;
+  badge.textContent = n ? String(n) : "";
 }
 
 function cellAriaLabel(row, ballIdx){
@@ -803,24 +1023,33 @@ function renderBody(){
   });
   $("emptyMsg").hidden = rows.length > 0;
   $("tables").style.display = rows.length ? "" : "none";
+  visibleRowCount = rows.length;
+  updateTableInfo();
+  syncFilterBtn();
+  syncColHeadFilter();
 }
 function renderAll(){ renderPalette(); renderProgress(); renderBody(); syncHeaderHeight(); }
-function syncHeaderHeight(){
-  const h = state.showHeader === false ? 0 : $("topHeader").offsetHeight;
-  document.documentElement.style.setProperty("--header-h", h + "px");
-}
+function syncHeaderHeight(){}
 function applyHeaderVisibility(){
   const show = state.showHeader !== false;
-  $("topHeader").hidden = !show;
+  document.body.classList.toggle("header-hidden", !show);
   $("showHeaderBtn").hidden = show;
-  syncHeaderHeight();
 }
 
 /* ---------- ラベル編集 ---------- */
+function showLabelNote(msg){
+  const note = $("labelEditorNote");
+  note.textContent = msg;
+  note.hidden = !msg;
+}
 function renderLabelEditor(){
   const list = $("labelEditorList");
   list.innerHTML = "";
+  showLabelNote("");
   $("addLabelBtn").hidden = isTrade();
+  $("labelDialogDesc").textContent = isTrade()
+    ? "交換ラベル（欲しい／出せる／なし）の名前と色を変更できます。交換ラベルは固定のため、追加・削除・並び替えはできません。"
+    : "名前と色を自由に決められます。「所持として数える」にチェックしたラベルがコンプ率に数えられます。ラベルを削除すると、そのラベルで塗られたマスは未設定に戻ります。";
   activeLabels().forEach((label, idx) => {
     const row = document.createElement("div"); row.className = "label-row";
     const color = document.createElement("input");
@@ -847,23 +1076,33 @@ function renderLabelEditor(){
     up.setAttribute("aria-label", "ラベル「" + label.name + "」を上へ");
     up.disabled = idx === 0;
     up.addEventListener("click", () => {
-      [state.labels[idx-1], state.labels[idx]] = [state.labels[idx], state.labels[idx-1]];
+      const arr = activeLabels();
+      [arr[idx-1], arr[idx]] = [arr[idx], arr[idx-1]];
       saveState(); renderPalette(); renderLabelEditor();
     });
     const down = document.createElement("button");
     down.type = "button"; down.className = "icon-btn"; down.textContent = "↓";
     down.setAttribute("aria-label", "ラベル「" + label.name + "」を下へ");
-    down.disabled = idx === state.labels.length - 1;
+    down.disabled = idx === activeLabels().length - 1;
     down.addEventListener("click", () => {
-      [state.labels[idx+1], state.labels[idx]] = [state.labels[idx], state.labels[idx+1]];
+      const arr = activeLabels();
+      [arr[idx+1], arr[idx]] = [arr[idx], arr[idx+1]];
       saveState(); renderPalette(); renderLabelEditor();
     });
     const del = document.createElement("button");
-    del.type = "button"; del.className = "icon-btn"; del.textContent = "削除";
+    del.type = "button"; del.className = "icon-btn del"; del.textContent = "削除";
     del.setAttribute("aria-label", "ラベル「" + label.name + "」を削除");
-    del.disabled = state.labels.length <= 1;
-    del.addEventListener("click", () => {
-      if(!confirm("ラベル「" + label.name + "」を削除しますか？このラベルで塗られたマスは未設定に戻ります。")) return;
+    del.addEventListener("click", async () => {
+      if(isTrade()){
+        showLabelNote("交換ラベル（欲しい／出せる／なし）は固定のため削除できません。名前と色は変更できます。");
+        return;
+      }
+      if(state.labels.length <= 1){
+        showLabelNote("ラベルは最低1つ必要です。最後の1つは削除できません。");
+        return;
+      }
+      const ok = await askConfirm("ラベル「" + label.name + "」を削除しますか？このラベルで塗られたマスは未設定に戻ります。", "削除する");
+      if(!ok) return;
       pushUndo();
       Object.values(state.modes).forEach(md => {
         Object.keys(md.cells).forEach(rowId => {
@@ -875,9 +1114,10 @@ function renderLabelEditor(){
       });
       state.labels = state.labels.filter(l => l.id !== label.id);
       if(selectedLabelId === label.id) selectedLabelId = state.labels[0].id;
+      if(selectedByLayer.owned === label.id) selectedByLayer.owned = state.labels[0].id;
       saveState(); renderAll(); renderLabelEditor();
     });
-    if(isTrade()) row.append(color, name);
+    if(isTrade()) row.append(color, name, del);
     else row.append(color, name, ownedWrap, up, down, del);
     list.appendChild(row);
   });
@@ -933,7 +1173,7 @@ function exportCsv(){
 }
 function importJsonFile(file){
   const reader = new FileReader();
-  reader.onload = () => {
+  reader.onload = async () => {
     let parsed;
     try{ parsed = JSON.parse(String(reader.result)); }
     catch(e){ alert("ファイルを読み込めませんでした。JSON形式のバックアップを選んでください。"); return; }
@@ -942,12 +1182,13 @@ function importJsonFile(file){
       alert("バックアップの形式が正しくありません。");
       return;
     }
-    if(!confirm("現在の全モードの塗り・ラベル設定・追加行を、読み込む内容で上書きします。よろしいですか？")) return;
+    if(!(await askConfirm("現在の全モードの塗り・ラベル設定・追加行を、読み込む内容で上書きします。よろしいですか？", "上書きする"))) return;
     pushUndo();
     state = incoming;
     selectedByLayer.owned = state.labels[0].id;
     selectedByLayer.trade = "want";
     selectedLabelId = selectedByLayer[state.layer];
+    eraserActive = false;
     syncLayerSwitch();
     applyMode(state.mode, false);
     saveState(); renderAll();
@@ -1246,8 +1487,8 @@ function syncLayerSwitch(){
   document.querySelectorAll(".layer-btn").forEach(btn => {
     btn.setAttribute("aria-pressed", String(btn.dataset.layer === state.layer));
   });
-  $("tradeNote").hidden = !isTrade();
   $("tradeRemakeBtn").hidden = !isTrade();
+  $("labelEditBtn").hidden = isTrade();
 }
 function buildTradeCellsFromOwned(mode){
   const cells = {};
@@ -1284,6 +1525,7 @@ function finishTradeCreate(auto){
   pushUndo();
   state.trade[mode] = {created:true, cells: auto ? buildTradeCellsFromOwned(mode) : {}};
   state.layer = "trade";
+  eraserActive = false;
   selectedLabelId = selectedByLayer.trade;
   saveState();
   syncLayerSwitch();
@@ -1300,6 +1542,7 @@ function cancelTradeCreate(){
       applyMode(pending.prevMode);
     }
     state.layer = "owned";
+    eraserActive = false;
     selectedLabelId = selectedByLayer.owned;
     saveState();
     syncLayerSwitch();
@@ -1314,6 +1557,7 @@ function applyLayer(layer){
     return;
   }
   state.layer = layer;
+  eraserActive = false;
   selectedLabelId = selectedByLayer[layer];
   saveState();
   syncLayerSwitch();
@@ -1347,6 +1591,9 @@ $("undoBtn").addEventListener("click", () => {
 });
 $("labelEditBtn").addEventListener("click", () => { renderLabelEditor(); $("labelDialog").showModal(); });
 $("labelDialogClose").addEventListener("click", () => $("labelDialog").close());
+$("confirmOkBtn").addEventListener("click", () => settleConfirm(true));
+$("confirmCancelBtn").addEventListener("click", () => settleConfirm(false));
+$("confirmDialog").addEventListener("cancel", e => { e.preventDefault(); settleConfirm(false); });
 $("addLabelBtn").addEventListener("click", () => {
   const id = "label-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   state.labels.push({id, name:"新しいラベル", color:"#fdd835", owned:false});
@@ -1370,10 +1617,10 @@ function openRowDialogRefresh(){
   $("rowDialog").close();
   if(id) openRowDialog(id);
 }
-$("rowDelete").addEventListener("click", () => {
+$("rowDelete").addEventListener("click", async () => {
   const row = rowById(dialogRowId);
   if(!row || !row.custom) return;
-  if(!confirm("行「" + row.name + "」を削除しますか？塗った内容も消えます。")) return;
+  if(!(await askConfirm("行「" + row.name + "」を削除しますか？塗った内容も消えます。", "削除する"))) return;
   pushUndo();
   curModeData().customRows = curModeData().customRows.filter(r => r.id !== row.id);
   delete state.modes[state.mode].cells[row.id];
@@ -1403,7 +1650,7 @@ document.querySelectorAll(".mode-btn").forEach(btn => {
     const prevMode = state.mode;
     applyMode(btn.dataset.mode);
     renderAll();
-    $("tableWrap").scrollTop = 0;
+    window.scrollTo(0, 0);
     if(isTrade() && !state.trade[state.mode].created){
       openTradeDialog(state.mode, false, prevMode);
     }
@@ -1415,7 +1662,7 @@ document.querySelectorAll(".cat-btn").forEach(btn => {
     if(idx === state.markCategory) return;
     applyMarkCategory(idx);
     renderAll();
-    $("tableWrap").scrollTop = 0;
+    window.scrollTo(0, 0);
     const sec = document.querySelector(".table-section");
     if(sec) sec.scrollLeft = 0;
   });
@@ -1423,7 +1670,8 @@ document.querySelectorAll(".cat-btn").forEach(btn => {
 function syncColNameToggle(){
   const btn = $("colNameToggle");
   btn.setAttribute("aria-pressed", String(!!state.showColNames));
-  btn.textContent = "名前表示：" + (state.showColNames ? "オン" : "オフ");
+  btn.classList.toggle("active", !!state.showColNames);
+  btn.textContent = "名前表示";
 }
 $("colNameToggle").addEventListener("click", () => {
   state.showColNames = !state.showColNames;
@@ -1437,9 +1685,9 @@ $("showHeaderBtn").addEventListener("click", () => {
 });
 $("imageBtn").addEventListener("click", generateImage);
 $("imageDialogClose").addEventListener("click", () => $("imageDialog").close());
-$("exportJsonBtn").addEventListener("click", exportJson);
+document.querySelectorAll(".js-export-json").forEach(b => b.addEventListener("click", exportJson));
 $("exportCsvBtn").addEventListener("click", exportCsv);
-$("importJsonBtn").addEventListener("click", () => $("importFile").click());
+document.querySelectorAll(".js-import-json").forEach(b => b.addEventListener("click", () => $("importFile").click()));
 $("importFile").addEventListener("change", e => {
   const file = e.target.files[0];
   if(file) importJsonFile(file);
@@ -1464,7 +1712,12 @@ $("tables").addEventListener("keydown", e => {
   }
 });
 window.addEventListener("resize", syncHeaderHeight);
-document.querySelector("details.filters").addEventListener("toggle", syncHeaderHeight);
+$("filterToggleBtn").addEventListener("click", () => {
+  const panel = $("filterPanel");
+  panel.hidden = !panel.hidden;
+  $("filterToggleBtn").setAttribute("aria-expanded", String(!panel.hidden));
+});
+$("labelEditBtn2").addEventListener("click", () => { renderLabelEditor(); $("labelDialog").showModal(); });
 
 initFilters();
 syncLayerSwitch();
