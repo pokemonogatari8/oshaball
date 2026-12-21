@@ -1036,13 +1036,17 @@ async function buildImageCanvas(){
   const rows = sortedRows(allRows().filter(r => rowMatches(r, f)), f.sort);
   const balls = BALLS;
   const isMark = state.mode === "mark";
-  // ブロック配置: 通常モードは行を複数列に分割、証モードはカテゴリ表を横に並べる
+  // ブロック配置: 通常モードは行を複数列に分割、証モードは全53列を1表に連結
+  // （左端にポケモン名列1つ、列見出し上段にカテゴリ帯、下段にアイコン＋所持率%）
   let blocks, nameW, cellW, rowH, headH;
+  const bandH = isMark ? 30 : 0;
   if(isMark){
-    const scale = rows.length > 240 ? 15 : (rows.length > 120 ? 18 : 22);
-    cellW = scale; rowH = scale; nameW = scale === 15 ? 132 : (scale === 18 ? 150 : 172);
+    if(rows.length > 240){ cellW = 24; rowH = 16; nameW = 150; }
+    else if(rows.length > 120){ cellW = 26; rowH = 18; nameW = 160; }
+    else { cellW = 28; rowH = 30; nameW = 180; }
     headH = state.showColNames ? 142 : 54;
-    blocks = MARK_SECTIONS.map(sec => ({title:sec.title, indices:sec.indices, rows}));
+    blocks = [{title:null, sections:MARK_SECTIONS,
+      indices:MARK_SECTIONS.flatMap(sec => sec.indices), rows}];
   }else{
     const cols = rows.length > 240 ? 3 : (rows.length > 90 ? 2 : 1);
     const rowsPerCol = Math.max(1, Math.ceil(rows.length / cols));
@@ -1053,14 +1057,13 @@ async function buildImageCanvas(){
       blocks.push({title:null, indices:balls.map((_, i) => i), rows:rows.slice(c * rowsPerCol, (c + 1) * rowsPerCol)});
     }
   }
-  const gap = isMark ? 20 : 28, pad = 36;
+  const gap = 28, pad = 36;
   const blockWidths = blocks.map(b => nameW + b.indices.length * cellW);
   const width = pad * 2 + blockWidths.reduce((a,b) => a + b, 0) + gap * (blocks.length - 1);
-  const titleH = isMark ? 34 : 0;
   const legendH = 44;
   const topH = 148 + legendH;
   const maxBlockRows = Math.max(1, ...blocks.map(b => b.rows.length));
-  const height = topH + titleH + headH + maxBlockRows * rowH + 56;
+  const height = topH + bandH + headH + maxBlockRows * rowH + 56;
   const canvas = document.createElement("canvas");
   canvas.width = width; canvas.height = height;
   const ctx = canvas.getContext("2d");
@@ -1124,41 +1127,53 @@ async function buildImageCanvas(){
   blocks.forEach((block, bi) => {
     const tableW = blockWidths[bi];
     const x0 = xCursor; xCursor += tableW + gap;
-    const y0 = topH + titleH;
-    if(block.title){
-      ctx.fillStyle = "#1c1e21"; ctx.font = "bold 24px " + font;
-      ctx.fillText(block.title, x0 + 4, topH + 26);
+    const y0 = topH;
+    if(block.sections){
+      // カテゴリ帯: 各カテゴリの列範囲にまたがる薄い背景＋カテゴリ名
+      ctx.fillStyle = "#eef1f5"; ctx.fillRect(x0, y0, nameW, bandH);
+      let colCursor = 0;
+      block.sections.forEach(sec => {
+        const bx = x0 + nameW + colCursor * cellW;
+        const bw = sec.indices.length * cellW;
+        ctx.fillStyle = "#f7ecd2"; ctx.fillRect(bx, y0, bw, bandH);
+        ctx.strokeStyle = "#d8cfae"; ctx.lineWidth = 1;
+        ctx.strokeRect(bx + .5, y0 + .5, bw - 1, bandH - 1);
+        ctx.fillStyle = "#1c1e21"; ctx.font = "bold 16px " + font; ctx.textAlign = "center";
+        ctx.fillText(sec.title, bx + bw / 2, y0 + bandH - 9);
+        ctx.textAlign = "left";
+        colCursor += sec.indices.length;
+      });
     }
-    ctx.fillStyle = "#eef1f5"; ctx.fillRect(x0, y0, tableW, headH);
+    ctx.fillStyle = "#eef1f5"; ctx.fillRect(x0, y0 + bandH, tableW, headH);
     ctx.fillStyle = "#1c1e21"; ctx.font = "bold " + (isMark ? 15 : 19) + "px " + font;
-    ctx.fillText("ポケモン", x0 + 8, y0 + headH - 10);
+    ctx.fillText("ポケモン", x0 + 8, y0 + bandH + headH - 10);
     for(let i = 0; i < block.indices.length; i++){
       const ballIdx = block.indices[i];
       const ball = balls[ballIdx];
       const cx = x0 + nameW + i * cellW + cellW / 2;
       const iconSize = isMark ? cellW + 6 : 34;
       if(ballImgs[ballIdx]){
-        try{ ctx.drawImage(ballImgs[ballIdx], cx - iconSize / 2, y0 + 3, iconSize, iconSize); }catch(e){}
+        try{ ctx.drawImage(ballImgs[ballIdx], cx - iconSize / 2, y0 + bandH + 3, iconSize, iconSize); }catch(e){}
       }else{
         ctx.fillStyle = "#1c1e21"; ctx.font = "600 15px " + font; ctx.textAlign = "center";
-        [...ball.short].forEach((ch, ci) => { ctx.fillText(ch, cx, y0 + 22 + ci * 16); });
+        [...ball.short].forEach((ch, ci) => { ctx.fillText(ch, cx, y0 + bandH + 22 + ci * 16); });
         ctx.textAlign = "left";
       }
       if(state.showColNames && ballImgs[ballIdx]){
         ctx.fillStyle = "#1c1e21";
         ctx.font = "600 " + (isMark ? 12 : 14) + "px " + font; ctx.textAlign = "center";
-        const startY = y0 + (isMark ? 34 : 56);
+        const startY = y0 + bandH + (isMark ? 40 : 56);
         const step = isMark ? 13 : 15;
         [...ball.short].forEach((ch, ci) => { ctx.fillText(ch, cx, startY + ci * step); });
         ctx.textAlign = "left";
       }
       ctx.fillStyle = "#5f6368"; ctx.font = (isMark ? 10 : 14) + "px " + font; ctx.textAlign = "center";
       const bp = allModeRows.length ? Math.round(perBallOwned[ballIdx] / allModeRows.length * 100) : 0;
-      ctx.fillText(bp + "%", cx, y0 + headH - 6);
+      ctx.fillText(bp + "%", cx, y0 + bandH + headH - 6);
       ctx.textAlign = "left";
     }
     block.rows.forEach((row, ri) => {
-      const y = y0 + headH + ri * rowH;
+      const y = y0 + bandH + headH + ri * rowH;
       if(ri % 2 === 1){ ctx.fillStyle = "#f6f7f9"; ctx.fillRect(x0, y, tableW, rowH); }
       if(isMark){
         const imgSize = rowH + 4;
@@ -1184,8 +1199,19 @@ async function buildImageCanvas(){
       ctx.strokeStyle = "#e3e6ea";
       ctx.beginPath(); ctx.moveTo(x0, y + rowH); ctx.lineTo(x0 + tableW, y + rowH); ctx.stroke();
     });
+    if(block.sections){
+      // カテゴリ境界の縦線（帯から表の下端まで）
+      let colCursor = 0;
+      ctx.strokeStyle = "#b9c0ca"; ctx.lineWidth = 1.5;
+      block.sections.slice(0, -1).forEach(sec => {
+        colCursor += sec.indices.length;
+        const bx = x0 + nameW + colCursor * cellW;
+        ctx.beginPath(); ctx.moveTo(bx, y0);
+        ctx.lineTo(bx, y0 + bandH + headH + block.rows.length * rowH); ctx.stroke();
+      });
+    }
     ctx.strokeStyle = "#c9ced6"; ctx.lineWidth = 1.5;
-    ctx.strokeRect(x0, y0, tableW, headH + block.rows.length * rowH);
+    ctx.strokeRect(x0, y0, tableW, bandH + headH + block.rows.length * rowH);
   });
   ctx.fillStyle = "#5f6368"; ctx.font = "18px " + font;
   ctx.fillText("非公式ファンツール「オシャボ管理アプリ」で作成　produce by くろ(@pokemonogatari8)", pad, height - 20);
