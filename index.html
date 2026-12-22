@@ -198,6 +198,9 @@ body.layer-list #undoBtn,body.layer-list #addRowBtn,body.layer-list #exportCsvBt
 .tl-gender{display:flex;background:var(--bg);border:1px solid var(--border);border-radius:999px;padding:3px;max-width:320px}
 .tl-gender button{flex:1;height:32px;border:none;background:transparent;border-radius:999px;font-size:14px;font-weight:700;color:var(--muted)}
 .tl-gender button[aria-pressed="true"]{background:var(--text);color:#fff}
+.tl-shiny-btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:2px 14px;font-size:13px;font-weight:700;color:var(--muted)}
+.tl-shiny-btn[aria-pressed="true"]{box-shadow:0 0 0 2px var(--yellow);border-color:transparent;background:#fff8e1;color:var(--text)}
+.tl-shiny-badge{display:inline-flex;align-items:center;margin-left:6px;padding:1px 8px;border-radius:999px;background:#fff3c4;color:#8a6d00;font-size:11px;font-weight:800;vertical-align:2px}
 .tl-marks-details{border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--bg)}
 .tl-marks-details summary{cursor:pointer;font-size:13px;font-weight:700}
 .tl-mark-cat{font-size:12px;font-weight:700;color:var(--muted);margin:12px 0 6px}
@@ -398,6 +401,8 @@ body.layer-list #undoBtn,body.layer-list #addRowBtn,body.layer-list #exportCsvBt
         <button type="button" data-gender="female" aria-pressed="false">♀</button>
         <button type="button" data-gender="any" aria-pressed="true">不問</button>
       </div>
+      <p class="tl-label">色違い</p>
+      <button type="button" class="tl-shiny-btn" id="tlShinyBtn" aria-pressed="false" aria-label="色違いを切り替える">✨ 色違い</button>
       <p class="tl-label">証（複数選択可）</p>
       <details class="tl-marks-details" id="tlMarksDetails">
         <summary id="tlMarksSummary">証を選ぶ（選択なし）</summary>
@@ -454,7 +459,7 @@ body.layer-list #undoBtn,body.layer-list #addRowBtn,body.layer-list #exportCsvBt
     <p>ラベルを選んでからマスをタップすると塗れます。色と名前は「ラベル編集」で自由に変えられ、ラベルの追加・削除・並び替えもできます。名前をタップすると、その行の一括塗りができます。列見出しのアイコンをタップすると、その列で絞り込めます。</p>
     <p>モードは4つあります。「オシャボ」は未進化ポケモンとリージョンフォーム×オシャボ11種、「伝説・幻」は伝説・幻ポケモン×オシャボ11種、「ショップボール＋マスター」は同じポケモン一覧×ショップボール等14種、「証」は同じポケモン一覧×あかし53種で、時間・天気・姿・気分・その他のカテゴリタブで切り替えて表示します（画像で保存すると全カテゴリが1枚に収まります）。塗りはモードごとに別々に保存されます。足りないフォーム等は右上の＋（行を追加）で足せます（追加行もモードごとです）。</p>
     <p>「所持／交換募集」の切り替えで交換レイヤーが使えます。交換レイヤーは所持の塗りとは別に保存され、「欲しい」「出せる」を色付けして交換募集の画像を作れます。初めて開くときは、所持データから自動で作るか、空から新規作成するかを選べます。</p>
-    <p>「交換リスト」では、欲しいもの・出せるものを1件ずつリストにできます。ポケモン名で検索して選び（カタログに無い名前はそのまま入力でも可）、ボール（複数選択可・不問も可）・性別・証を指定して「欲しいに追加」「出せるに追加」を押してください。追加後もポケモンの選択は残るので（ボール・性別・証はリセットされます）、選び直して同じポケモンを続けて追加できます。追加した項目は「編集」で内容や区分を変更できます。リストはテキストコピー（X等への貼り付け用）や画像保存もできます。欲しい・出せる一式は「保存済みリスト」で名前を付けて保存でき、呼び出し・編集・上書き保存・名前変更・削除ができます。</p>
+    <p>「交換リスト」では、欲しいもの・出せるものを1件ずつリストにできます。ポケモン名で検索して選び（カタログに無い名前はそのまま入力でも可）、ボール（複数選択可・不問も可）・性別・色違い・証を指定して「欲しいに追加」「出せるに追加」を押してください。追加後もポケモンの選択は残るので（ボール・性別・色違い・証はリセットされます）、選び直して同じポケモンを続けて追加できます。追加した項目は「編集」で内容や区分を変更できます。リストはテキストコピー（X等への貼り付け用）や画像保存もできます。欲しい・出せる一式は「保存済みリスト」で名前を付けて保存でき、呼び出し・編集・上書き保存・名前変更・削除ができます。</p>
     <p>「画像で保存」で、現在のモード・絞り込み結果の表をPNG画像にできます。「CSV書き出し」は右上のダウンロードアイコンからできます。</p>
   </details>
 </footer>
@@ -740,7 +745,7 @@ function remapCellsOrder(cells, oldSlugs, newBalls){
   return out;
 }
 
-/* 交換リスト: {want:[item], offer:[item]}、item={id, pokemonId, name, balls:[slug]（空=不問）, ball(先頭slug|null、旧形式互換用), gender, marks:[slug]}
+/* 交換リスト: {want:[item], offer:[item]}、item={id, pokemonId, name, balls:[slug]（空=不問）, ball(先頭slug|null、旧形式互換用), gender, shiny, marks:[slug]}。shinyが無い旧データは色違いでない扱い
    旧形式（v6/v7）の単一 ball は balls:[ball]、指定なし（null）は不問（空配列）として読み込む */
 function emptyTradeList(){ return {want:[], offer:[]}; }
 function normalizeTradeList(parsed){
@@ -762,6 +767,7 @@ function normalizeTradeList(parsed){
         balls,
         ball: balls[0] || null,
         gender: ["male","female","any"].includes(it.gender) ? it.gender : "any",
+        shiny: it.shiny === true,
         marks: Array.isArray(it.marks) ? [...new Set(it.marks.filter(m => markSlugs.has(m)))] : []
       });
     });
@@ -1404,7 +1410,7 @@ function download(filename, content, type){
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 function exportJson(){
-  const data = {app:"oshaball-public", version:8, exportedAt:new Date().toISOString(), state};
+  const data = {app:"oshaball-public", version:9, exportedAt:new Date().toISOString(), state};
   download("oshaball-backup.json", JSON.stringify(data, null, 2), "application/json");
 }
 function exportCsv(){
@@ -1847,6 +1853,7 @@ const TL_MARK_BY_SLUG = Object.fromEntries(MARKS.map(m => [m.slug, m]));
 let tlSelected = null; /* {id|null, name} */
 const tlBalls = new Set(); /* 選択中ボールのslug集合（空=不問） */
 let tlGender = "any";
+let tlShiny = false;
 const tlMarks = new Set();
 let tlEditing = null;  /* {id, listKey} 編集中の項目（元の区分） */
 let tlEditList = "want"; /* 編集モードで選択中の区分 */
@@ -1924,6 +1931,7 @@ function tlSyncChips(){
   document.querySelectorAll(".tl-gender button").forEach(btn => {
     btn.setAttribute("aria-pressed", String(btn.dataset.gender === tlGender));
   });
+  $("tlShinyBtn").setAttribute("aria-pressed", String(tlShiny));
   document.querySelectorAll("#tlMarkChips .tl-chip").forEach(btn => {
     btn.setAttribute("aria-pressed", String(tlMarks.has(btn.dataset.mark)));
   });
@@ -1979,6 +1987,7 @@ function tlBuildChips(){
   document.querySelectorAll(".tl-gender button").forEach(btn => {
     btn.addEventListener("click", () => { tlGender = btn.dataset.gender; tlSyncChips(); });
   });
+  $("tlShinyBtn").addEventListener("click", () => { tlShiny = !tlShiny; tlSyncChips(); });
 }
 function tlSelectedBalls(){ return ALL_BALLS.filter(b => tlBalls.has(b.slug)).map(b => b.slug); }
 function tlAddItem(listKey){
@@ -1994,14 +2003,16 @@ function tlAddItem(listKey){
     balls: tlSelectedBalls(),
     ball: tlSelectedBalls()[0] || null,
     gender: tlGender,
+    shiny: tlShiny,
     marks: MARKS.filter(m => tlMarks.has(m.slug)).map(m => m.slug)
   };
   state.tradeList[listKey].push(item);
   saveState();
   tlFormMsg("「" + item.name + "」を" + (listKey === "want" ? "欲しい" : "出せる") + "に追加しました。ポケモンの選択は残っているので、ボール等を選び直してそのまま追加できます。", "ok");
-  /* 同じポケモンを複数追加できるようポケモン選択だけ保持し、ボール・性別・証は初期値（不問・不問・選択なし）にリセットする */
+  /* 同じポケモンを複数追加できるようポケモン選択だけ保持し、ボール・性別・色違い・証は初期値（不問・不問・OFF・選択なし）にリセットする */
   tlBalls.clear();
   tlGender = "any";
+  tlShiny = false;
   tlMarks.clear();
   $("tlSearch").value = item.name;
   tlRenderSelected(); tlRenderCandidates(); tlSyncChips();
@@ -2022,6 +2033,7 @@ function tlResetForm(){
   tlSelected = null;
   tlBalls.clear();
   tlGender = "any";
+  tlShiny = false;
   tlMarks.clear();
   $("tlSearch").value = "";
   tlRenderSelected(); tlRenderCandidates(); tlSyncChips();
@@ -2033,6 +2045,7 @@ function tlStartEdit(listKey, item){
   tlBalls.clear();
   (Array.isArray(item.balls) ? item.balls : (item.ball ? [item.ball] : [])).forEach(slug => tlBalls.add(slug));
   tlGender = item.gender || "any";
+  tlShiny = item.shiny === true;
   tlMarks.clear();
   (item.marks || []).forEach(slug => tlMarks.add(slug));
   $("tlSearch").value = item.name;
@@ -2072,6 +2085,7 @@ function tlSaveEdit(){
   item.balls = tlSelectedBalls();
   item.ball = item.balls[0] || null;
   item.gender = tlGender;
+  item.shiny = tlShiny;
   item.marks = MARKS.filter(m => tlMarks.has(m.slug)).map(m => m.slug);
   let moved = false;
   if(tlEditList !== fromKey){
@@ -2121,6 +2135,11 @@ function renderTradeList(){
       }
       const body = document.createElement("div"); body.className = "body";
       const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = item.name;
+      if(item.shiny){
+        const badge = document.createElement("span");
+        badge.className = "tl-shiny-badge"; badge.textContent = "✨ 色違い";
+        nm.appendChild(badge);
+      }
       body.appendChild(nm);
       const parts = tlItemMetaParts(item);
       if(parts.length){
@@ -2357,7 +2376,7 @@ function tlItemText(item){
   if(item.gender === "male") parts.push("♂");
   else if(item.gender === "female") parts.push("♀");
   item.marks.forEach(slug => { if(TL_MARK_BY_SLUG[slug]) parts.push(TL_MARK_BY_SLUG[slug].name); });
-  return "・" + item.name + (parts.length ? "（" + parts.join("／") + "）" : "");
+  return "・" + (item.shiny ? "色" : "") + item.name + (parts.length ? "（" + parts.join("／") + "）" : "");
 }
 function buildTradeListText(){
   const lines = ["【欲しい】"];
@@ -2388,7 +2407,7 @@ function tlCanvasItemRows(item){
   /* 画像内の項目は3行フォーム。ボール・証は名称ではなくアイコン画像で表示する */
   const gender = item.gender === "male" ? "♂" : item.gender === "female" ? "♀" : "不問";
   const rows = [
-    {type:"name", text:item.name + "　" + gender},
+    {type:"name", text:item.name + "　" + gender + (item.shiny ? "　✨色違い" : "")},
     {type:"icons", label:"ボール：", srcs:tlItemBalls(item).map(slug => BALL_SPRITES[slug]).filter(Boolean), emptyText:"不問"}
   ];
   const markSrcs = item.marks.filter(slug => TL_MARK_BY_SLUG[slug]).map(slug => MARK_SPRITES[slug]).filter(Boolean);
