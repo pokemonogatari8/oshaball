@@ -78,6 +78,12 @@ body.header-hidden .hdr-rows{display:none}
 .data-ops{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);align-items:center}
 .data-ops .ops-label{font-size:12px;font-weight:700;color:var(--muted);width:100%}
 .data-ops .note{font-size:11px;color:var(--muted);width:100%}
+#backupPanel{margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+#backupPanel .backup-file{font-size:13px;font-weight:700;margin:0 0 4px}
+#backupPanel .backup-counts{font-size:12px;color:var(--muted);margin:0 0 8px}
+#backupPanel .backup-actions{display:flex;gap:6px;flex-wrap:wrap}
+#backupPanel .backup-msg{font-size:12px;color:var(--muted);margin:8px 0 0}
+#backupText{width:100%;box-sizing:border-box;margin-top:8px;font-size:16px;font-family:monospace;border:1px solid var(--border);border-radius:8px;padding:8px;background:var(--surface);color:var(--text)}
 
 /* 5段目 ラベル */
 .palette-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -342,6 +348,18 @@ body.layer-list #undoBtn,body.layer-list #addRowBtn,body.layer-list #exportCsvBt
      <input type="file" id="importFile" accept="application/json,.json" class="sr-only" aria-label="バックアップファイルを選択">
      <button class="pill-btn" id="labelEditBtn2" type="button">ラベル編集</button>
      <span class="note">塗った内容はこのブラウザ内にのみ保存されます。端末・ブラウザを変える前や、定期的にバックアップ書き出しをしておくと安心です。</span>
+    </div>
+    <div id="backupPanel" hidden>
+     <p class="backup-file" id="backupFileName"></p>
+     <p class="backup-counts" id="backupCounts"></p>
+     <div class="backup-actions">
+      <button class="pill-btn" id="backupShareBtn" type="button">共有して保存</button>
+      <button class="pill-btn" id="backupCopyBtn" type="button">全文をコピー</button>
+      <button class="pill-btn" id="backupDownloadBtn" type="button">ダウンロード</button>
+      <button class="pill-btn" id="backupCloseBtn" type="button">閉じる</button>
+     </div>
+     <p class="backup-msg" id="backupMsg"></p>
+     <textarea id="backupText" readonly rows="6" aria-label="バックアップの内容"></textarea>
     </div>
    </div>
    <div class="palette-row">
@@ -1440,9 +1458,49 @@ function download(filename, content, type){
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+let backupData = null;
 function exportJson(){
   const data = {app:"oshaball-public", version:9, exportedAt:new Date().toISOString(), state};
-  download("oshaball-backup.json", JSON.stringify(data, null, 2), "application/json");
+  const text = JSON.stringify(data, null, 2);
+  const now = new Date();
+  const pad = n => String(n).padStart(2, "0");
+  backupData = {text, filename:"oshaball-backup-" + now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()) + ".json"};
+  let cellCount = 0;
+  Object.values(state.modes).forEach(m => { cellCount += Object.keys(m.cells || {}).length; });
+  $("backupFileName").textContent = backupData.filename;
+  $("backupCounts").textContent = "所持の塗り " + cellCount + " マス　交換リスト " + (state.tradeList.want.length + state.tradeList.offer.length) + " 件　保存済みリスト " + state.savedTradeLists.length + " 件";
+  $("backupText").value = text;
+  $("backupMsg").textContent = "「共有して保存」から『ファイルに保存』を選ぶと確実です。使えない場合は『全文をコピー』で控えてください。";
+  $("backupPanel").hidden = false;
+  $("backupPanel").scrollIntoView({block:"nearest"});
+}
+async function shareBackup(){
+  if(!backupData) return;
+  const msg = m => { $("backupMsg").textContent = m; };
+  try{
+    const file = new File([backupData.text], backupData.filename, {type:"application/json"});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file]});
+      msg("共有しました。保存先で『ファイルに保存』を選ぶとファイルとして残ります。");
+    }else if(navigator.share){
+      await navigator.share({title:backupData.filename, text:backupData.text});
+      msg("共有しました。");
+    }else{
+      msg("この端末では共有が使えません。下の『全文をコピー』で控えてください。");
+    }
+  }catch(e){ if(!e || e.name !== "AbortError") msg("共有できませんでした。下の『全文をコピー』で控えてください。"); }
+}
+async function copyBackup(){
+  if(!backupData) return;
+  try{
+    await navigator.clipboard.writeText(backupData.text);
+    $("backupMsg").textContent = "全文をコピーしました。メモなどに貼り付けて保存してください。";
+  }catch(e){
+    const ta = $("backupText");
+    ta.focus(); ta.select();
+    if(document.execCommand) document.execCommand("copy");
+    $("backupMsg").textContent = "全文を選択しました。そのままコピーしてください。";
+  }
 }
 function exportCsv(){
   const esc = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
@@ -2750,6 +2808,10 @@ $("showHeaderBtn").addEventListener("click", () => {
 $("imageBtn").addEventListener("click", generateImage);
 $("imageDialogClose").addEventListener("click", () => $("imageDialog").close());
 document.querySelectorAll(".js-export-json").forEach(b => b.addEventListener("click", exportJson));
+$("backupShareBtn").addEventListener("click", shareBackup);
+$("backupCopyBtn").addEventListener("click", copyBackup);
+$("backupDownloadBtn").addEventListener("click", () => { if(backupData){ download(backupData.filename, backupData.text, "application/json"); $("backupMsg").textContent = "ダウンロードしました。ブラウザのダウンロード先（『ファイル』アプリなど）を確認してください。"; } });
+$("backupCloseBtn").addEventListener("click", () => { $("backupPanel").hidden = true; });
 $("exportCsvBtn").addEventListener("click", exportCsv);
 document.querySelectorAll(".js-import-json").forEach(b => b.addEventListener("click", () => $("importFile").click()));
 $("importFile").addEventListener("change", e => {
